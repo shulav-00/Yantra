@@ -15,4 +15,10 @@
 Source committed to develop. Runtime tests and database migrations must be run in a configured Python environment. No claim of passing tests until execution is recorded.
 
 ## Next
-Generate and commit initial accounts migration; validate runtime and tests; implement validated registration and mobile authentication endpoints; then food truck ownership and menu models.
+Generate and commit initial accounts migration; validate runtime and tests; validate the account API; then food truck ownership and menu models.
+
+## Phase 3: accounts REST API
+- Registration with password validation and customer-only role assignment.
+- JWT login, rotating refresh tokens and logout blacklist.
+- Own profile and administrator-only user listing, details and ordinary role management.
+- API regression tests written; execution pending.

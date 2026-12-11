@@ -23,4 +23,4 @@ Health endpoint: /api/v1/health/
 Admin: /admin/
 
 Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), cart (registered and guest carts), subscriptions (plans and entitlements), payments (shared transactions), orders (fulfilment).
-Custom user and RBAC foundations are implemented. Public registration, JWT, domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
+Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
