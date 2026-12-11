@@ -1,0 +1,25 @@
+# Yantra backend
+
+Python 3.10+ required. From backend/:
+
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env
+    python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
+Replace SECRET_KEY in .env with the generated value. On Windows use .venv\Scripts\Activate.ps1 and Copy-Item instead of cp.
+SQLite is the local fallback; set DATABASE_URL to an existing PostgreSQL database to use PostgreSQL.
+
+    python manage.py check
+    python manage.py makemigrations accounts
+    python manage.py migrate
+    python manage.py test
+    python manage.py createsuperuser
+    python manage.py runserver
+
+Health endpoint: /api/v1/health/
+Admin: /admin/
+
+Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), cart (registered and guest carts), subscriptions (plans and entitlements), payments (shared transactions), orders (fulfilment).
+Only the custom user foundation is implemented. Roles, JWT, domain models and payment integration are future work. Do not deploy these development settings as-is.
