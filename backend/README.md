@@ -14,6 +14,7 @@ SQLite is the local fallback; set DATABASE_URL to an existing PostgreSQL databas
     python manage.py check
     python manage.py makemigrations accounts
     python manage.py migrate
+    python manage.py setup_roles
     python manage.py test
     python manage.py createsuperuser
     python manage.py runserver
@@ -22,4 +23,4 @@ Health endpoint: /api/v1/health/
 Admin: /admin/
 
 Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), cart (registered and guest carts), subscriptions (plans and entitlements), payments (shared transactions), orders (fulfilment).
-Only the custom user foundation is implemented. Roles, JWT, domain models and payment integration are future work. Do not deploy these development settings as-is.
+Custom user and RBAC foundations are implemented. Public registration, JWT, domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.

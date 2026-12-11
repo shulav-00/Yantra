@@ -1,5 +1,10 @@
 # Yantra
 
-Food truck ordering platform with Django REST and React Native.
+Food truck ordering platform with a modular Django REST backend and planned React Native frontend.
 
-See backend/README.md for setup.
+- [Backend setup](backend/README.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Accounts and roles](docs/ACCOUNTS.md)
+- [Development progress](docs/PROGRESS.md)
+
+Development takes place on the develop branch.
