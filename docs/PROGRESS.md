@@ -26,3 +26,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 4: food truck domain
 - Models and membership services, public and management REST endpoints, access control and API tests written.
 - Runtime validation and migrations pending. Next: verify accounts and food trucks, then menu.
+
+## Phase 5: menu domain
+- Menu, category, item, modifier group and option models, nested public catalogue, scoped management APIs and tests written.
+- Migrations and runtime tests pending across accounts, foodtrucks and menu. Next: verify these modules, then cart.

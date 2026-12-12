@@ -9,5 +9,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/accounts/", include("apps.accounts.urls")),
     path("api/v1/foodtrucks/", include("apps.foodtrucks.urls")),
+    path("api/v1/menu/", include("apps.menu.urls")),
     path("api/v1/health/", health, name="health"),
 ]
