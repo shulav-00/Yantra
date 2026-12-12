@@ -14,11 +14,11 @@ Modular monolith: one Django backend with separate domain apps, Django REST Fram
 | payments | Shared payment infrastructure for purchases and subscriptions |
 | orders | Order records and fulfilment |
 
-## Relationships and workflows (design, not implemented)
+## Relationships and workflows (partially implemented)
 
 - Users may hold multiple roles; administrators have platform-wide access.
 - Users with appropriate permissions may create multiple menus. Proposed: menus belong to food trucks and record their creator.
-- Food trucks may have multiple owners, and owners may manage multiple trucks.
+- Food trucks may have multiple owners, and owners may manage multiple trucks (membership models and API implemented; runtime verification pending).
 - Guest and registered users share a cart model; proposed guest tokens and cart merging.
 - Proposed food checkout: cart validation -> pending order -> payment verification -> confirmed order.
 - Proposed subscription checkout: plan selection -> pending subscription -> payment verification -> active entitlements.
@@ -28,3 +28,6 @@ Modular monolith: one Django backend with separate domain apps, Django REST Fram
 ## Open decisions
 
 Menu item reuse, exact ownership schema, cart scope, subscription ownership and limits, payment provider, revenue/payout model, mobile authentication and detailed endpoints remain to be finalised.
+
+## Development sequence
+Complete and test each REST domain, then implement a separate realtime app using Django Channels and Redis, test the integrated backend, then develop React Native. See FOODTRUCKS.md for the food truck API.

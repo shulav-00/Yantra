@@ -22,3 +22,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 - JWT login, rotating refresh tokens and logout blacklist.
 - Own profile and administrator-only user listing, details and ordinary role management.
 - API regression tests written; execution pending.
+
+## Phase 4: food truck domain
+- Models and membership services, public and management REST endpoints, access control and API tests written.
+- Runtime validation and migrations pending. Next: verify accounts and food trucks, then menu.

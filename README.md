@@ -5,6 +5,7 @@ Food truck ordering platform with a modular Django REST backend and planned Reac
 - [Backend setup](backend/README.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Accounts and roles](docs/ACCOUNTS.md)
+- [Food trucks](docs/FOODTRUCKS.md)
 - [Development progress](docs/PROGRESS.md)
 
 Development takes place on the develop branch.
