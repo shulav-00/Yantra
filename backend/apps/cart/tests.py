@@ -2,7 +2,9 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APITestCase
 from apps.accounts.services import register_customer
-from apps.foodtrucks.services import create_truck
+from apps.foodtrucks.services import create_truck, update_truck
+from apps.subscriptions.models import SubscriptionPlan
+from apps.subscriptions.services import subscribe
 from apps.menu.models import Menu, MenuCategory, MenuItem, ModifierGroup, ModifierOption
 from .models import Cart, GuestSession
 
@@ -14,12 +16,18 @@ class CartTests(APITestCase):
         self.admin = get_user_model().objects.create_superuser(username="admin", password="test-password")
         self.user = register_customer(username="buyer", password="test-password")
         self.other = register_customer(username="other", password="test-password")
-        self.truck = create_truck(actor=self.admin, name="Momo", is_active=True, is_open=True)
+        self.plan = SubscriptionPlan.objects.create(name="Free test plan", audience="truck", billing_model="free")
+        self.truck = self.open_truck("Momo")
         menu = Menu.objects.create(food_truck=self.truck, created_by=self.admin, name="Lunch", is_active=True)
         category = MenuCategory.objects.create(menu=menu, name="Momos")
         self.item = MenuItem.objects.create(category=category, name="Chicken", price="12.00")
         group = ModifierGroup.objects.create(item=self.item, name="Sauce", min_selections=1)
         self.option = ModifierOption.objects.create(group=group, name="Chilli", price_delta="1.00")
+
+    def open_truck(self, name):
+        truck = create_truck(actor=self.admin, name=name, is_active=True)
+        subscribe(actor=self.admin, plan_id=self.plan.pk, truck=truck)
+        return update_truck(actor=self.admin, truck=truck, is_open=True)
 
     def new_cart(self):
         response = self.client.post(BASE, {"food_truck_id": self.truck.pk}, format="json")
@@ -93,11 +101,10 @@ class CartTests(APITestCase):
     def test_cross_truck_and_closed_truck(self):
         self.client.force_authenticate(self.user)
         cid = self.new_cart()
-        other_truck = create_truck(actor=self.admin, name="Other", is_active=True, is_open=True)
+        other_truck = self.open_truck("Other")
         menu = Menu.objects.create(food_truck=other_truck, created_by=self.admin, name="Other", is_active=True)
         cat = MenuCategory.objects.create(menu=menu, name="Other")
         other_item = MenuItem.objects.create(category=cat, name="Other", price="5")
         self.assertEqual(self.add(cid, menu_item_id=other_item.pk, option_ids=[]).status_code, 400)
-        self.truck.is_open = False
-        self.truck.save()
+        self.truck = update_truck(actor=self.admin, truck=self.truck, is_open=False)
         self.assertEqual(self.add(cid).status_code, 400)

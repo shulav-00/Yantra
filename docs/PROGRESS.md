@@ -34,3 +34,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 6: cart domain
 - Registered and guest carts, hashed expiring guest credentials, per-truck cart constraints, item and modifier selection validation, live server-side pricing, guest merge, REST endpoints and tests written.
 - Migrations and runtime tests remain pending. Next: verify implemented domains and design subscriptions.
+
+## Phase 7: subscription domain
+- Admin-created plans, customer/truck enrollment, operating-hour metering integrated into food truck state transitions, per-session accrued charges and API tests written.
+- Payment collection, periodic billing, automatic closing safeguards and runtime verification pending. Next: orders and payments.

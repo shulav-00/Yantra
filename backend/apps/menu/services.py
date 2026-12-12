@@ -1,5 +1,6 @@
 from django.db import transaction
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError as DjangoValidationError
+from rest_framework.exceptions import ValidationError
 from django.db.models import Prefetch
 from apps.foodtrucks.models import FoodTruck
 from apps.foodtrucks.services import can_manage
@@ -26,11 +27,18 @@ def lock_and_check(actor, obj):
     truck = FoodTruck.objects.select_for_update().get(pk=truck_for(obj).pk)
     if not can_manage(actor, truck):
         raise PermissionDenied("Cannot manage this food truck.")
+    return truck
 
 
 @transaction.atomic
 def create_resource(*, actor, parent, serializer, parent_field):
-    lock_and_check(actor, parent)
+    truck = lock_and_check(actor, parent)
+    from apps.subscriptions.services import check_catalogue_limit
+    if parent_field in ("food_truck", "category"):
+        try:
+            check_catalogue_limit(truck, kind="menu" if parent_field == "food_truck" else "item")
+        except DjangoValidationError as exc:
+            raise ValidationError(exc.messages) from exc
     values = {parent_field: parent}
     if parent_field == "food_truck":
         values["created_by"] = actor

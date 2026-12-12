@@ -40,7 +40,10 @@ class ManagedTruckList(generics.ListCreateAPIView):
         data = dict(serializer.validated_data)
         if not data.get("is_active", False):
             data["is_open"] = False
-        serializer.instance = create_truck(actor=self.request.user, **data)
+        try:
+            serializer.instance = create_truck(actor=self.request.user, **data)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
 
 
 class ManagedTruckDetail(generics.RetrieveUpdateAPIView):
@@ -52,9 +55,12 @@ class ManagedTruckDetail(generics.RetrieveUpdateAPIView):
         return managed_trucks(self.request.user)
 
     def perform_update(self, serializer):
-        serializer.instance = update_truck(
-            actor=self.request.user, truck=serializer.instance, **serializer.validated_data
-        )
+        try:
+            serializer.instance = update_truck(
+                actor=self.request.user, truck=serializer.instance, **serializer.validated_data
+            )
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
 
 
 class TruckMembershipView(APIView):

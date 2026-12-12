@@ -27,7 +27,7 @@ Modular monolith: one Django backend with separate domain apps, Django REST Fram
 
 ## Open decisions
 
-Menu item reuse (deferred; initial items are category-specific), subscription ownership and limits, payment provider, revenue/payout model, mobile authentication and detailed endpoints remain to be finalised.
+Menu item reuse (deferred; initial items are category-specific), periodic subscription settlement and feature rules, payment provider, revenue/payout model, mobile authentication and detailed endpoints remain to be finalised.
 
 ## Development sequence
 Complete and test each REST domain, then implement a separate realtime app using Django Channels and Redis, test the integrated backend, then develop React Native. See FOODTRUCKS.md for the food truck API.
@@ -35,3 +35,5 @@ Complete and test each REST domain, then implement a separate realtime app using
 Menu hierarchy and API: see [MENU.md](MENU.md).
 
 Cart identity, pricing and API: see [CART.md](CART.md).
+
+Subscriptions: admin-created plans; truck subscriptions measure operating hours from open to close, with rate snapshots and per-session billing records. Customer subscriptions belong to users. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md).
