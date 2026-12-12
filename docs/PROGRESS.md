@@ -30,3 +30,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 5: menu domain
 - Menu, category, item, modifier group and option models, nested public catalogue, scoped management APIs and tests written.
 - Migrations and runtime tests pending across accounts, foodtrucks and menu. Next: verify these modules, then cart.
+
+## Phase 6: cart domain
+- Registered and guest carts, hashed expiring guest credentials, per-truck cart constraints, item and modifier selection validation, live server-side pricing, guest merge, REST endpoints and tests written.
+- Migrations and runtime tests remain pending. Next: verify implemented domains and design subscriptions.

@@ -56,7 +56,7 @@ REST_FRAMEWORK = {
 }
 
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
-    "registration": "10/hour", "login": "20/minute", "refresh": "60/minute",
+    "guest_cart": "20/hour", "registration": "10/hour", "login": "20/minute", "refresh": "60/minute",
 }
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),

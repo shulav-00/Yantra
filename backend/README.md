@@ -12,7 +12,7 @@ Replace SECRET_KEY in .env with the generated value. On Windows use .venv\Script
 SQLite is the local fallback; set DATABASE_URL to an existing PostgreSQL database to use PostgreSQL.
 
     python manage.py check
-    python manage.py makemigrations accounts foodtrucks menu
+    python manage.py makemigrations accounts foodtrucks menu cart
     python manage.py migrate
     python manage.py setup_roles
     python manage.py test
@@ -23,4 +23,4 @@ Health endpoint: /api/v1/health/
 Admin: /admin/
 
 Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), cart (registered and guest carts), subscriptions (plans and entitlements), payments (shared transactions), orders (fulfilment).
-Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Food truck and menu models and REST APIs are also implemented; remaining domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
+Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Food truck, menu and cart models and REST APIs are also implemented; remaining domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
