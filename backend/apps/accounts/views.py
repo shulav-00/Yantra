@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter, OpenApiTypes
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
@@ -20,6 +21,7 @@ class RegisterView(generics.CreateAPIView):
     throttle_scope = "registration"
     serializer_class = RegistrationSerializer
 
+    @extend_schema(request=RegistrationSerializer, responses={201: UserSerializer})
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -40,6 +42,7 @@ class RefreshView(TokenRefreshView):
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=LogoutSerializer, responses={204: None})
     def post(self, request):
         serializer = LogoutSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -78,9 +81,11 @@ class UserDetailView(generics.RetrieveAPIView):
 class UserRoleView(APIView):
     permission_classes = [IsPlatformAdmin]
 
+    @extend_schema(request=RoleSerializer, responses=UserSerializer)
     def post(self, request, pk):
         return self._change(request, pk, assign_role)
 
+    @extend_schema(request=RoleSerializer, responses=UserSerializer)
     def delete(self, request, pk):
         return self._change(request, pk, revoke_role)
 

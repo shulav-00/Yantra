@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
 from .models import Cart, CartItem
 from .services import quote_cart, line_price, MAX_OPTIONS
 
@@ -43,6 +44,22 @@ class CartItemSerializer(serializers.ModelSerializer):
         fields = ("id", "menu_item_id", "name", "quantity", "option_ids", "special_instructions")
 
 
+class CartQuoteItemSerializer(CartItemSerializer):
+    unit_price = serializers.CharField()
+    line_total = serializers.CharField()
+    validation_error = serializers.JSONField(allow_null=True)
+
+    class Meta(CartItemSerializer.Meta):
+        fields = CartItemSerializer.Meta.fields + ("unit_price", "line_total", "validation_error")
+
+
+class CartQuoteSerializer(serializers.Serializer):
+    currency = serializers.CharField()
+    subtotal = serializers.CharField()
+    checkout_eligible = serializers.BooleanField()
+    items = CartQuoteItemSerializer(many=True)
+
+
 class CartSerializer(serializers.ModelSerializer):
     food_truck_id = serializers.IntegerField(read_only=True)
     quote = serializers.SerializerMethodField()
@@ -51,6 +68,7 @@ class CartSerializer(serializers.ModelSerializer):
         model = Cart
         fields = ("id", "food_truck_id", "status", "created_at", "updated_at", "quote")
 
+    @extend_schema_field(CartQuoteSerializer)
     def get_quote(self, cart):
         rows, total, valid = quote_cart(cart)
         return {

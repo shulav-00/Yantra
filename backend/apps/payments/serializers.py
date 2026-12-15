@@ -39,3 +39,9 @@ class PaymentSerializer(serializers.ModelSerializer):
         model = Payment
         fields = ("id", "order", "invoice", "amount", "currency", "status", "refund", "created_at")
         read_only_fields = fields
+
+
+class PaymentIntentSerializer(serializers.Serializer):
+    payment_id = serializers.UUIDField()
+    client_secret = serializers.CharField()
+    connected_account = serializers.CharField(allow_null=True)

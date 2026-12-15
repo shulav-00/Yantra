@@ -54,3 +54,10 @@ class OrderSerializer(serializers.ModelSerializer):
                   "status", "total", "currency", "expected_ready_at", "cancellation_requested",
                   "created_at", "expires_at", "updated_at", "items", "history")
         read_only_fields = fields
+
+
+class CheckoutResponseSerializer(OrderSerializer):
+    guest_order_token = serializers.CharField(read_only=True, required=False)
+
+    class Meta(OrderSerializer.Meta):
+        fields = OrderSerializer.Meta.fields + ("guest_order_token",)

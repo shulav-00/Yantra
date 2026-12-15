@@ -1,3 +1,5 @@
+from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter, OpenApiTypes
+from .serializers import CheckoutResponseSerializer
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -21,6 +23,7 @@ class OrderPagination(PageNumberPagination):
 class Checkout(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=CheckoutSerializer, responses={200: CheckoutResponseSerializer, 201: CheckoutResponseSerializer})
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -39,12 +42,15 @@ class CustomerList(generics.ListAPIView):
     pagination_class = OrderPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return customer_orders(self.request.user).order_by("-created_at").prefetch_related("items__options", "history")
 
 
 class CustomerDetail(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=OrderSerializer)
     def get(self, request, pk):
         response = Response(OrderSerializer(customer_order(request, pk)).data)
         response["Cache-Control"] = "no-store"
@@ -54,6 +60,7 @@ class CustomerDetail(APIView):
 class CustomerCancel(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(request=CancelSerializer, responses=OrderSerializer)
     def post(self, request, pk):
         serializer = CancelSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -66,6 +73,8 @@ class ManagedList(generics.ListAPIView):
     pagination_class = OrderPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         truck = get_object_or_404(managed_trucks(self.request.user), pk=self.kwargs["truck_id"])
         qs = managed_orders(self.request.user).filter(food_truck=truck)
         status = self.request.query_params.get("status")
@@ -79,12 +88,15 @@ class ManagedDetail(generics.RetrieveAPIView):
     serializer_class = OrderSerializer
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return managed_orders(self.request.user)
 
 
 class ManagedAction(APIView):
     permission_classes = [IsFoodTruckOwner]
 
+    @extend_schema(request=ActionSerializer, responses=OrderSerializer, parameters=[OpenApiParameter('action', OpenApiTypes.STR, OpenApiParameter.PATH, enum=['accept','prepare','ready','complete','reject'])])
     def post(self, request, pk, action):
         serializer = ActionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

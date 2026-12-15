@@ -22,6 +22,8 @@ class PublicMenuList(generics.ListAPIView):
     pagination_class = MenuPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return public_menus().filter(food_truck_id=self.kwargs["truck_id"])
 
 
@@ -30,6 +32,8 @@ class PublicMenuDetail(generics.RetrieveAPIView):
     serializer_class = PublicMenuSerializer
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return public_menus()
 
 
@@ -50,6 +54,8 @@ class ManagedList(generics.ListCreateAPIView):
         )
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return self.serializer_class.Meta.model.objects.filter(**{self.parent_field: self.get_parent()}).order_by("pk")
 
     def perform_create(self, serializer):
@@ -62,6 +68,8 @@ class ManagedDetail(generics.RetrieveUpdateAPIView):
     truck_lookup = None
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return self.serializer_class.Meta.model.objects.filter(**{self.truck_lookup: managed_trucks(self.request.user)})
 
     def perform_update(self, serializer):

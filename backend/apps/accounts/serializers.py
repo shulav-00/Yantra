@@ -17,7 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ("id", "username", "email", "first_name", "last_name", "roles")
         read_only_fields = ("id", "username", "email", "roles")
 
-    def get_roles(self, user):
+    def get_roles(self, user) -> list[str]:
         return [role.value for role in Role if has_role(user, role)]
 
 

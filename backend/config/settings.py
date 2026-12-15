@@ -12,7 +12,7 @@ DJANGO_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
 ]
-THIRD_PARTY_APPS = ["rest_framework", "rest_framework_simplejwt.token_blacklist"]
+THIRD_PARTY_APPS = ["rest_framework", "rest_framework_simplejwt.token_blacklist", "drf_spectacular", "drf_spectacular_sidecar"]
 LOCAL_APPS = ["apps.accounts","apps.foodtrucks","apps.menu","apps.cart","apps.subscriptions","apps.payments","apps.orders"]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 MIDDLEWARE = [
@@ -51,6 +51,7 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
 }
@@ -69,3 +70,16 @@ SIMPLE_JWT = {
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default="")
 STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET", default="")
 STRIPE_CONNECT_WEBHOOK_SECRET = env("STRIPE_CONNECT_WEBHOOK_SECRET", default="")
+
+API_DOCS_ENABLED = env.bool("API_DOCS_ENABLED", default=DEBUG)
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Yantra API", "VERSION": "1.0.0",
+    "DESCRIPTION": "Food truck ordering API. Role and ownership checks apply. Stripe sandbox only.",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": False},
+    "POSTPROCESSING_HOOKS": ["drf_spectacular.hooks.postprocess_schema_enums", "config.openapi.apply_security_contract"],
+}

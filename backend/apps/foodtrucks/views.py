@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter, OpenApiTypes
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, serializers, status
@@ -34,6 +35,8 @@ class ManagedTruckList(generics.ListCreateAPIView):
     pagination_class = TruckPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return managed_trucks(self.request.user).order_by("pk")
 
     def perform_create(self, serializer):
@@ -52,6 +55,8 @@ class ManagedTruckDetail(generics.RetrieveUpdateAPIView):
     http_method_names = ["get", "patch", "head", "options"]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return managed_trucks(self.request.user)
 
     def perform_update(self, serializer):
@@ -66,13 +71,16 @@ class ManagedTruckDetail(generics.RetrieveUpdateAPIView):
 class TruckMembershipView(APIView):
     permission_classes = [IsPlatformAdmin]
 
+    @extend_schema(responses=inline_serializer(name='TruckOwnerIds', fields={'owner_ids': serializers.ListField(child=serializers.IntegerField())}))
     def get(self, request, pk):
         truck = get_object_or_404(FoodTruck, pk=pk)
         return Response({"owner_ids": list(truck.memberships.order_by("user_id").values_list("user_id", flat=True))})
 
+    @extend_schema(request=MembershipSerializer, responses={204: None})
     def post(self, request, pk):
         return self._change(request, pk, True)
 
+    @extend_schema(request=MembershipSerializer, responses={204: None})
     def delete(self, request, pk):
         return self._change(request, pk, False)
 

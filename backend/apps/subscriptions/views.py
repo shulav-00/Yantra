@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter, OpenApiTypes
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -59,8 +60,11 @@ class SubscriptionList(generics.ListCreateAPIView):
     pagination_class = SubscriptionPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return visible_subscriptions(self.request.user).select_related("plan").order_by("-pk")
 
+    @extend_schema(request=SubscribeSerializer, responses={200: SubscriptionSerializer, 201: SubscriptionSerializer})
     def create(self, request, *args, **kwargs):
         serializer = SubscribeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -88,12 +92,15 @@ class SubscriptionDetail(generics.RetrieveAPIView):
     serializer_class = SubscriptionSerializer
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         return visible_subscriptions(self.request.user)
 
 
 class CancelSubscription(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=None, responses=SubscriptionSerializer)
     def post(self, request, pk):
         sub = get_object_or_404(visible_subscriptions(request.user), pk=pk)
         try:
@@ -109,6 +116,8 @@ class UsageList(generics.ListAPIView):
     pagination_class = SubscriptionPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         sub = get_object_or_404(visible_subscriptions(self.request.user), pk=self.kwargs["pk"])
         return sub.usage_sessions.order_by("-started_at")
 
@@ -119,5 +128,7 @@ class BillingList(generics.ListAPIView):
     pagination_class = SubscriptionPagination
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return self.serializer_class.Meta.model.objects.none()
         sub = get_object_or_404(visible_subscriptions(self.request.user), pk=self.kwargs["pk"])
         return BillingRecord.objects.filter(usage_session__subscription=sub).order_by("-pk")

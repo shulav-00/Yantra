@@ -30,3 +30,5 @@ Run python manage.py expire_orders periodically to expire unpaid orders; product
 Payment sandbox setup: see ../docs/PAYMENTS.md. Run process_payment_events with a single worker; scheduling pending.
 
 CI and verification procedure: see ../docs/VERIFICATION.md.
+
+API docs (DEBUG or API_DOCS_ENABLED=True): /api/docs/, /api/redoc/, /api/schema/. Generate with python manage.py spectacular --file schema.yaml --validate. See ../docs/API.md.
