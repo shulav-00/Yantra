@@ -41,7 +41,7 @@ class CartList(generics.ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = CreateCartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        cart, created = get_or_create_cart(request, **serializer.validated_data)
+        cart, created = get_or_create_cart(request, truck_id=serializer.validated_data["food_truck_id"])
         return Response(CartSerializer(cart).data, status=201 if created else 200)
 
 

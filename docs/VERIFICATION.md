@@ -27,3 +27,6 @@ Review generated migrations before committing. Use a disposable database; never 
 - Only then add realtime and test integrated backend before mobile development.
 
 Static fixes in this phase: refresh menu model after acquiring the truck lock and revalidate selection limits; isolate cache in cart/order tests; return a validation error for conflicting connected account assignment. Runtime coverage still pending.
+
+## First CI result
+Run 49589499733: 35/47 tests passed on each database; 12 errors shared the cart argument mismatch. The view now explicitly maps food_truck_id to truck_id. Generated migrations were uploaded as artifact 16903002060; not yet reviewed or committed. Re-run CI to verify the fix and uncover any previously masked failures.
