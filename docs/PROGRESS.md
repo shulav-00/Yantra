@@ -63,3 +63,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 11: API contract
 - CI run 49592810807 passed with committed migrations on SQLite and PostgreSQL.
 - Added OpenAPI generation, Swagger/ReDoc (development only by default), custom action contracts, guest authentication schemes, schema test and CI validation/artifact. New CI results pending.
+
+## Phase 12: cross-application testing
+- Run 49595266871 passed 48 tests per database and OpenAPI validation (0 errors, 4 warnings).
+- Added five cross-domain API workflows with genuine JWT and locally signed Stripe events, mocked network calls, and cancellation/refund worker coverage. Fresh CI pending; see INTEGRATION_TESTING.md.
