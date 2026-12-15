@@ -12,7 +12,7 @@ Replace SECRET_KEY in .env with the generated value. On Windows use .venv\Script
 SQLite is the local fallback; set DATABASE_URL to an existing PostgreSQL database to use PostgreSQL.
 
     python manage.py check
-    python manage.py makemigrations accounts foodtrucks menu cart subscriptions orders
+    python manage.py makemigrations accounts foodtrucks menu cart subscriptions orders payments
     python manage.py migrate
     python manage.py setup_roles
     python manage.py test
@@ -26,3 +26,5 @@ Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), c
 Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Food truck, menu, cart, subscription and order models and REST APIs are also implemented; remaining domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
 
 Run python manage.py expire_orders periodically to expire unpaid orders; production scheduling is pending.
+
+Payment sandbox setup: see ../docs/PAYMENTS.md. Run process_payment_events with a single worker; scheduling pending.

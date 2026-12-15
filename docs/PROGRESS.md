@@ -42,3 +42,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 8: orders domain
 - Checkout, guest tracking credentials, immutable snapshots, fulfilment state machine, manual/automatic acceptance, cancellation, expiry command, durable events and API tests written.
 - Migrations and runtime verification pending. Next: payments including verified confirmation, cancellation/refund event consumption and Stripe Connect onboarding.
+
+## Phase 9: payments
+- Sandbox Stripe adapter, direct order payments, manual usage invoice generation and settlement, signed webhook processing, cancellation/refund worker and tests written.
+- Seven core REST domains have source implementations. Migrations, runtime tests, sandbox verification, automated billing, onboarding and production hardening pending. Next: backend verification before realtime.

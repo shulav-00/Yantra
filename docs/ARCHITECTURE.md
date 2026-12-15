@@ -39,3 +39,5 @@ Cart identity, pricing and API: see [CART.md](CART.md).
 Subscriptions: admin-created plans; truck subscriptions measure operating hours from open to close, with rate snapshots and per-session billing records. Customer subscriptions belong to users. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md).
 
 Orders: pickup lifecycle, immutable price snapshots, status history and transactional outbox. Stripe Connect direct charges with no initial platform commission are the intended food payment flow; hourly subscription revenue is separate. See [ORDERS.md](ORDERS.md).
+
+Payments: Stripe Connect direct charges with no application fee for food orders, separate platform-account usage invoice payments, signed webhooks and refund event worker (sandbox only; runtime verification pending). See [PAYMENTS.md](PAYMENTS.md).

@@ -10,6 +10,7 @@ Food truck ordering platform with a modular Django REST backend and planned Reac
 - [Cart](docs/CART.md)
 - [Subscriptions](docs/SUBSCRIPTIONS.md)
 - [Orders](docs/ORDERS.md)
+- [Payments](docs/PAYMENTS.md)
 - [Development progress](docs/PROGRESS.md)
 
 Development takes place on the develop branch.
