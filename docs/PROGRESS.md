@@ -70,3 +70,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 
 ## Phase 13: concurrency and security
 - Run 49596556514 passed 53/53 on each database. Added seven PostgreSQL concurrent transaction regressions and hardening for cart locks, subscription quota bypass and payment endpoint throttling. New CI pending; see SECURITY.md.
+
+## Phase 14: Stripe sandbox preparation
+- Added read-only account/config preflight, three mocked preflight regressions and a manual sandbox acceptance runbook. Actual Stripe verification blocked pending user-controlled sandbox credentials and connected test account. Concurrency CI run 49597503077 was still running at initial check.
