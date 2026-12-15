@@ -16,6 +16,11 @@ jobs:
       matrix:
         database: [sqlite, postgres]
     services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: --health-cmd 'redis-cli ping' --health-interval 5s --health-timeout 5s --health-retries 10
       postgres:
         image: postgres:16
         env:
@@ -35,6 +40,7 @@ jobs:
     env:
       SECRET_KEY: ci-only-not-a-production-secret-yantra-verification
       DEBUG: "False"
+      REDIS_URL: redis://localhost:6379/0
       DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://yantra:ci-only-password@localhost:5432/yantra' || 'sqlite:///ci.sqlite3' }}
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,18 @@
+# Realtime application
+
+Django Channels/Daphne ASGI and Redis channel layer. REST remains authoritative. Version 1 delivers order lifecycle invalidation events only; no websocket mutation, push notifications, menu or subscription events yet.
+
+## Routes
+- /ws/v1/orders/{uuid}/ — own order, JWT Authorization: Bearer access token or X-Order-Token for guest.
+- /ws/v1/trucks/{id}/orders/ — JWT owner membership or admin.
+
+Native mobile clients must supply headers and an allowed Origin; no URL query credentials. Browser clients need a later ticket-based handshake if custom headers unavailable. Permission checked at handshake, every delivery and every 30 seconds. Access token expiration requires reconnect with fresh token. Close 4403 unauthorized, 4400 unsupported message. Send literal {"type":"ping"} for pong.
+
+After subscribed message, fetch REST state. Each order.event contains event_id, event, order_id and occurred_at; fetch REST again, deduplicate event IDs, never infer latest state from delivery ordering. On reconnect use exponential backoff with jitter and refresh REST after subscription. Mobile reconnection implementation pending. Owner stream excludes unpaid creation and cancellations. No private payloads or credentials broadcast.
+
+## Running locally
+Install requirements, migrate, configure Redis and REDIS_URL. Run python manage.py runserver and in a separate process python manage.py dispatch_realtime. Without REDIS_URL in-memory layer is for isolated tests only; dispatcher refuses it.
+
+Outbox polling processes committed rows in creation order, marking published_at after dispatch. Separate payment receipts are unchanged. Redis group send is best effort (can drop under capacity or disconnect); retries may duplicate, no exactly-once guarantee. Run one dispatcher initially. Existing historical events may be drained on startup. Production requires Redis security, TLS/WSS, process supervision, connection limits, monitoring and load testing.
+
+CI adds Redis service and five websocket tests. Actual Stripe verification remains pending.

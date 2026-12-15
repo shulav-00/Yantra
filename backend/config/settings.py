@@ -9,11 +9,12 @@ SECRET_KEY = env("SECRET_KEY")
 DEBUG = env.bool("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 DJANGO_APPS = [
+    "daphne",
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
 ]
 THIRD_PARTY_APPS = ["rest_framework", "rest_framework_simplejwt.token_blacklist", "drf_spectacular", "drf_spectacular_sidecar"]
-LOCAL_APPS = ["apps.accounts","apps.foodtrucks","apps.menu","apps.cart","apps.subscriptions","apps.payments","apps.orders"]
+LOCAL_APPS = ["apps.accounts","apps.foodtrucks","apps.menu","apps.cart","apps.subscriptions","apps.payments","apps.orders", "apps.realtime"]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -83,4 +84,12 @@ SPECTACULAR_SETTINGS = {
     "REDOC_DIST": "SIDECAR",
     "SWAGGER_UI_SETTINGS": {"persistAuthorization": False},
     "POSTPROCESSING_HOOKS": ["drf_spectacular.hooks.postprocess_schema_enums", "config.openapi.apply_security_contract"],
+}
+
+REDIS_URL = env("REDIS_URL", default="")
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {"hosts": [REDIS_URL], "capacity": 100, "expiry": 60, "group_expiry": 86400},
+    } if REDIS_URL else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
 }

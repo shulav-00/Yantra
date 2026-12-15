@@ -73,3 +73,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 
 ## Phase 14: Stripe sandbox preparation
 - Added read-only account/config preflight, three mocked preflight regressions and a manual sandbox acceptance runbook. Actual Stripe verification blocked pending user-controlled sandbox credentials and connected test account. Concurrency CI run 49597503077 was still running at initial check.
+
+## Phase 15: realtime
+- Run 49598794074 passed 63 PostgreSQL tests and 56 SQLite tests (7 intentional skips). Added Channels/Daphne, Redis, authenticated read-only order/truck streams, outbox dispatch worker and five tests. Fresh CI pending; see REALTIME.md. Stripe external sandbox still deferred.
