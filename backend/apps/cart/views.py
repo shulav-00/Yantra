@@ -71,7 +71,7 @@ class CartItems(APIView):
         line = add_item(request, pk, **serializer.validated_data)
         return Response(CartItemSerializer(line).data, status=201)
 
-    @extend_schema(request=None, responses={204: None})
+    @extend_schema(operation_id='cart_clear_items', request=None, responses={204: None})
     def delete(self, request, pk):
         clear_cart(request, pk)
         return Response(status=204)
@@ -87,7 +87,7 @@ class CartItemDetail(APIView):
         line = update_item(request, pk, line_id, **serializer.validated_data)
         return Response(CartItemSerializer(line).data)
 
-    @extend_schema(request=None, responses={204: None})
+    @extend_schema(operation_id='cart_remove_item', request=None, responses={204: None})
     def delete(self, request, pk, line_id):
         remove_item(request, pk, line_id)
         return Response(status=204)

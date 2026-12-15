@@ -79,3 +79,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 
 ## Phase 16: integrated realtime verification
 - First realtime CI run 49600696407 blocked before tests by Redis health-command quoting. Fixed configuration and added three integration regressions. Fresh CI pending.
+
+## Phase 17: backend baseline candidate
+- CI 49601596709 passed 71 PostgreSQL tests and 64 SQLite tests (7 skipped), including all eight realtime tests.
+- Resolved schema component/operation naming collisions in source, configured explicit status enum names, added a regression and made schema warnings fatal. Candidate 0.1.0-rc.1 documented; new CI pending. Actual Stripe and production gates outstanding.

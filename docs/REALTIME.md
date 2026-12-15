@@ -19,3 +19,5 @@ CI adds Redis service and five websocket tests. Actual Stripe verification remai
 
 ## Verification follow-up
 CI run 49600696407 failed during Redis container creation (single-quoted health command), before tests ran. Changed health-command quoting to match PostgreSQL. Added three regressions for retryable dispatcher failure, access revocation during a connection, payment event delivery and REST recovery after disconnect. Payment event is simulated through the real settlement service, not an external Stripe transaction. Fresh CI pending.
+
+CI run 49601596709 passed all eight realtime tests on both databases. Mobile contract and outstanding release gates: BACKEND_BASELINE.md.

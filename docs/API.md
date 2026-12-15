@@ -13,3 +13,5 @@ Generate offline: python manage.py spectacular --file schema.yaml --validate.
 CI validates generated schema and uploads it for mobile integration. Schema contract tests check core paths and guest auth. Explicit request/response annotations cover custom actions; role-specific restrictions and error cases are described in domain docs and still require further schema refinement. Validation warnings are not yet fatal. Do not assume every error variant or business rule is represented.
 
 Previous baseline CI run 49592810807 passed both databases with committed migrations. New schema integration needs fresh CI verification. Stripe remains sandbox-only.
+
+Baseline candidate: schema warnings are now fatal in CI. OrderItem/OrderOption components are distinct from menu components; cart_clear_items and cart_remove_item have stable distinct operation IDs. See BACKEND_BASELINE.md. Candidate verification pending.

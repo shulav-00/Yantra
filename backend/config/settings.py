@@ -79,6 +79,12 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Food truck ordering API. Role and ownership checks apply. Stripe sandbox only.",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "CartStatusEnum": "apps.cart.models.Cart.Status.choices",
+        "OrderStatusEnum": "apps.orders.models.Order.Status.choices",
+        "PaymentStatusEnum": "apps.payments.models.Payment.Status.choices",
+        "SubscriptionStatusEnum": "apps.subscriptions.models.Subscription.Status.choices",
+    },
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",

@@ -66,7 +66,7 @@ jobs:
           python manage.py migrate --noinput
           python manage.py setup_roles
       - name: Generate and validate OpenAPI schema
-        run: python manage.py spectacular --file schema.yaml --validate
+        run: python manage.py spectacular --file schema.yaml --validate --fail-on-warn
       - name: Run full test suite
         run: python manage.py test --noinput --verbosity 2
       - name: Upload OpenAPI contract

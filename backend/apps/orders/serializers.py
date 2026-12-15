@@ -23,14 +23,14 @@ class CancelSerializer(StrictSerializer):
     reason = serializers.CharField(max_length=500, allow_blank=True, default="")
 
 
-class OptionSerializer(serializers.ModelSerializer):
+class OrderOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = OrderItemOption
         fields = ("name", "group_name", "price_delta")
 
 
-class ItemSerializer(serializers.ModelSerializer):
-    options = OptionSerializer(many=True, read_only=True)
+class OrderItemSerializer(serializers.ModelSerializer):
+    options = OrderOptionSerializer(many=True, read_only=True)
 
     class Meta:
         model = OrderItem
@@ -45,7 +45,7 @@ class HistorySerializer(serializers.ModelSerializer):
 
 
 class OrderSerializer(serializers.ModelSerializer):
-    items = ItemSerializer(many=True, read_only=True)
+    items = OrderItemSerializer(many=True, read_only=True)
     history = HistorySerializer(many=True, read_only=True)
 
     class Meta:
