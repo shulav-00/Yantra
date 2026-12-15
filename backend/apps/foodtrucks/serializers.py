@@ -6,7 +6,7 @@ from .models import FoodTruck
 class FoodTruckSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodTruck
-        fields = ("id", "name", "description", "location", "is_active", "is_open", "created_at", "updated_at")
+        fields = ("id", "name", "description", "location", "is_active", "is_open", "auto_accept_orders", "created_at", "updated_at")
         read_only_fields = ("id", "created_at", "updated_at")
 
     def validate(self, attrs):

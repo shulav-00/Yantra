@@ -38,3 +38,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 7: subscription domain
 - Admin-created plans, customer/truck enrollment, operating-hour metering integrated into food truck state transitions, per-session accrued charges and API tests written.
 - Payment collection, periodic billing, automatic closing safeguards and runtime verification pending. Next: orders and payments.
+
+## Phase 8: orders domain
+- Checkout, guest tracking credentials, immutable snapshots, fulfilment state machine, manual/automatic acceptance, cancellation, expiry command, durable events and API tests written.
+- Migrations and runtime verification pending. Next: payments including verified confirmation, cancellation/refund event consumption and Stripe Connect onboarding.

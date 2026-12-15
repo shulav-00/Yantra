@@ -20,7 +20,7 @@ Modular monolith: one Django backend with separate domain apps, Django REST Fram
 - Users with appropriate permissions may create multiple menus. Menus belong to food trucks and record their creator (implemented; runtime verification pending).
 - Food trucks may have multiple owners, and owners may manage multiple trucks (membership models and API implemented; runtime verification pending).
 - Guest and registered users share a cart model with hashed guest tokens, explicit cart merging and one active cart per identity per truck (implemented; runtime verification pending).
-- Proposed food checkout: cart validation -> pending order -> payment verification -> confirmed order.
+- Food checkout creates a locked-price pending order from a validated cart; verified payment confirmation is an internal service, provider integration pending.
 - Proposed subscription checkout: plan selection -> pending subscription -> payment verification -> active entitlements.
 - Role permissions and subscription entitlements are distinct. Domain apps must enforce ownership as well as role permissions.
 - Prices are calculated server-side; payment verification is server-side; financial records must remain auditable.
@@ -37,3 +37,5 @@ Menu hierarchy and API: see [MENU.md](MENU.md).
 Cart identity, pricing and API: see [CART.md](CART.md).
 
 Subscriptions: admin-created plans; truck subscriptions measure operating hours from open to close, with rate snapshots and per-session billing records. Customer subscriptions belong to users. See [SUBSCRIPTIONS.md](SUBSCRIPTIONS.md).
+
+Orders: pickup lifecycle, immutable price snapshots, status history and transactional outbox. Stripe Connect direct charges with no initial platform commission are the intended food payment flow; hourly subscription revenue is separate. See [ORDERS.md](ORDERS.md).

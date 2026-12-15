@@ -8,6 +8,7 @@ class FoodTruck(models.Model):
     location = models.CharField(max_length=250, blank=True)
     is_active = models.BooleanField(default=False)
     is_open = models.BooleanField(default=False)
+    auto_accept_orders = models.BooleanField(default=False)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
         related_name="created_food_trucks",

@@ -29,3 +29,5 @@ PostgreSQL row locks serialise mutations per identity/cart; SQLite is a developm
 
 ## Verification
 API tests written for identity, guest merge, expiry, pricing, modifiers, ownership, quantity, availability and cross-truck restrictions. Migrations and runtime tests pending.
+
+Order conversion is now implemented in orders/checkout; see ORDERS.md. A converted cart cannot be edited. Payment processing remains pending.

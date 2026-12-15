@@ -33,7 +33,7 @@ def update_truck(*, actor, truck, **data):
     truck = FoodTruck.objects.select_for_update().get(pk=truck.pk)
     if not can_manage(actor, truck):
         raise PermissionDenied("Cannot manage this food truck.")
-    if set(data) - {"name", "description", "location", "is_active", "is_open"}:
+    if set(data) - {"name", "description", "location", "is_active", "is_open", "auto_accept_orders"}:
         raise ValidationError("Unsupported update fields.")
     was_open = truck.is_open
     for field, value in data.items():

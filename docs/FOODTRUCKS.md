@@ -27,3 +27,5 @@ Decisions: text location only, no GPS, operating schedules, approval workflow, s
 
 ## Verification
 API tests written for public visibility, creation, role gates, cross-truck access, shared ownership and last-owner protection. Migrations and runtime tests pending. Run makemigrations accounts foodtrucks, migrate, setup_roles and test in a configured environment.
+
+Order acceptance: owners may PATCH auto_accept_orders (default false). Trucks must be created closed and subscribe before opening; see SUBSCRIPTIONS.md and ORDERS.md for updated rules.
