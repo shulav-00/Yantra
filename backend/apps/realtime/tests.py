@@ -105,3 +105,68 @@ class RealtimeTests(TransactionTestCase):
             self.assertEqual((await buyer.receive_output())["code"], 4400)
             await buyer.disconnect()
         async_to_sync(run)()
+
+
+    def test_dispatch_failure_keeps_event_retryable(self):
+        from unittest.mock import patch
+        event = OrderEvent.objects.create(order=self.order, kind="order.created")
+        with patch("apps.realtime.dispatcher.get_channel_layer", side_effect=RuntimeError("unavailable")):
+            with self.assertRaises(RuntimeError):
+                publish_batch()
+        event.refresh_from_db()
+        self.assertIsNone(event.published_at)
+        self.assertEqual(publish_batch(), 1)
+        event.refresh_from_db()
+        self.assertIsNotNone(event.published_at)
+
+    def test_revoked_access_blocks_delivery(self):
+        async def run():
+            buyer = await database_sync_to_async(self.socket)(self.order_path, self.buyer)
+            self.assertTrue((await buyer.connect())[0])
+            await buyer.receive_json_from()
+            await database_sync_to_async(get_user_model().objects.filter(pk=self.buyer.pk).update)(is_active=False)
+            await database_sync_to_async(OrderEvent.objects.create)(order_id=self.order.pk, kind="order.created")
+            await database_sync_to_async(publish_batch)()
+            self.assertEqual((await buyer.receive_output(timeout=5))["code"], 4403)
+            await buyer.disconnect()
+        async_to_sync(run)()
+
+    def test_payment_notification_and_reconnect_rest(self):
+        from apps.payments.models import PaymentAccount, Payment, PaymentAttempt
+        from apps.payments.services import process_event
+        from rest_framework.test import APIClient
+        PaymentAccount.objects.create(food_truck=self.truck, provider_account_id="acct_realtime")
+        payment = Payment.objects.create(order=self.order, account_id="acct_realtime", amount="10.00", currency="AUD")
+        PaymentAttempt.objects.create(payment=payment, provider_intent_id="pi_realtime")
+        event = {"id":"evt_realtime", "type":"payment_intent.succeeded", "account":"acct_realtime",
+                 "data":{"object":{"id":"pi_realtime", "status":"succeeded", "amount_received":1000,
+                 "currency":"aud", "livemode":False, "metadata":{"yantra_payment":str(payment.pk)}}}}
+        async def run():
+            buyer = await database_sync_to_async(self.socket)(self.order_path, self.buyer)
+            admin = await database_sync_to_async(self.socket)(self.truck_path, self.admin)
+            for client in (buyer, admin):
+                self.assertTrue((await client.connect())[0])
+                await client.receive_json_from()
+            await database_sync_to_async(process_event)(event)
+            await database_sync_to_async(publish_batch)()
+            for client in (buyer, admin):
+                self.assertEqual((await client.receive_json_from(timeout=5))["event"], "order.confirmed")
+                await client.disconnect()
+            # Owner accepts while customer is offline.
+            def accept():
+                client = APIClient()
+                client.force_authenticate(self.admin)
+                return client.post(f"/api/v1/orders/manage/{self.order.pk}/accept/", {}, format="json").status_code
+            self.assertEqual(await database_sync_to_async(accept)(), 200)
+            await database_sync_to_async(publish_batch)()
+            buyer = await database_sync_to_async(self.socket)(self.order_path, self.buyer)
+            self.assertTrue((await buyer.connect())[0])
+            self.assertEqual((await buyer.receive_json_from())["instruction"], "refresh_rest")
+            def refresh():
+                client = APIClient()
+                client.force_authenticate(self.buyer)
+                response = client.get(f"/api/v1/orders/{self.order.pk}/")
+                return response.status_code, response.data["status"]
+            self.assertEqual(await database_sync_to_async(refresh)(), (200, "accepted"))
+            await buyer.disconnect()
+        async_to_sync(run)()

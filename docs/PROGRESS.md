@@ -76,3 +76,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 
 ## Phase 15: realtime
 - Run 49598794074 passed 63 PostgreSQL tests and 56 SQLite tests (7 intentional skips). Added Channels/Daphne, Redis, authenticated read-only order/truck streams, outbox dispatch worker and five tests. Fresh CI pending; see REALTIME.md. Stripe external sandbox still deferred.
+
+## Phase 16: integrated realtime verification
+- First realtime CI run 49600696407 blocked before tests by Redis health-command quoting. Fixed configuration and added three integration regressions. Fresh CI pending.
