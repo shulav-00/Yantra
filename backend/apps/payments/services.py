@@ -26,9 +26,13 @@ def register_account(actor, truck, account_id):
     existing = PaymentAccount.objects.filter(food_truck=truck).first()
     if existing and existing.provider_account_id != account_id:
         raise ValidationError("Account replacement requires manual reconciliation.")
-    record, _ = PaymentAccount.objects.update_or_create(food_truck=truck, defaults={
-        "provider_account_id": account_id, "charges_enabled": bool(account["charges_enabled"]),
-        "payouts_enabled": bool(account["payouts_enabled"])})
+    try:
+        with transaction.atomic():
+            record, _ = PaymentAccount.objects.update_or_create(food_truck=truck, defaults={
+                "provider_account_id": account_id, "charges_enabled": bool(account["charges_enabled"]),
+                "payouts_enabled": bool(account["payouts_enabled"])})
+    except IntegrityError as exc:
+        raise ValidationError("Connected account already assigned.") from exc
     return record
 
 

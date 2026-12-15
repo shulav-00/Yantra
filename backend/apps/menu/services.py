@@ -48,6 +48,9 @@ def create_resource(*, actor, parent, serializer, parent_field):
 @transaction.atomic
 def update_resource(*, actor, serializer):
     lock_and_check(actor, serializer.instance)
+    # Refresh after acquiring the shared truck lock to avoid overwriting a concurrent PATCH.
+    serializer.instance.refresh_from_db()
+    serializer.validate(serializer.validated_data)
     return serializer.save()
 
 

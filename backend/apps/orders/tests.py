@@ -2,6 +2,7 @@ from datetime import timedelta
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from django.core.cache import cache
 from django.core.management import call_command
 from rest_framework.test import APITestCase
 from rest_framework.exceptions import ValidationError
@@ -20,6 +21,7 @@ BASE = "/api/v1/orders/"
 
 class OrderTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.admin = get_user_model().objects.create_superuser(username="admin", password="test-password")
         self.owner = register_customer(username="owner", password="test-password")
         self.buyer = register_customer(username="buyer", password="test-password")

@@ -23,8 +23,10 @@ Health endpoint: /api/v1/health/
 Admin: /admin/
 
 Apps: accounts (identity and roles), foodtrucks (ownership), menu (catalogue), cart (registered and guest carts), subscriptions (plans and entitlements), payments (shared transactions), orders (fulfilment).
-Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Food truck, menu, cart, subscription and order models and REST APIs are also implemented; remaining domain models and payment integration are future work. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
+Custom user and RBAC foundations are implemented. Account registration, JWT and role management endpoints are implemented. Food truck, menu, cart, subscription and order models and REST APIs are also implemented; sandbox payment integration is also implemented; verification and production hardening are pending. See ../docs/ACCOUNTS.md. Do not deploy these development settings as-is.
 
 Run python manage.py expire_orders periodically to expire unpaid orders; production scheduling is pending.
 
 Payment sandbox setup: see ../docs/PAYMENTS.md. Run process_payment_events with a single worker; scheduling pending.
+
+CI and verification procedure: see ../docs/VERIFICATION.md.

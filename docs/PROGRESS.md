@@ -46,3 +46,8 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 9: payments
 - Sandbox Stripe adapter, direct order payments, manual usage invoice generation and settlement, signed webhook processing, cancellation/refund worker and tests written.
 - Seven core REST domains have source implementations. Migrations, runtime tests, sandbox verification, automated billing, onboarding and production hardening pending. Next: backend verification before realtime.
+
+## Phase 10: backend verification initiated
+- Added SQLite/PostgreSQL CI workflow with temporary migration generation and migration artifact, checks and full test execution.
+- Static fixes for concurrent menu patch, test cache isolation and connected account uniqueness handling.
+- Local installation blocked by unavailable Django distribution. CI result, committed migrations and runtime verification pending; see VERIFICATION.md.

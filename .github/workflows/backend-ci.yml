@@ -1,0 +1,68 @@
+name: Backend verification
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: yantra
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: yantra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U yantra"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      SECRET_KEY: ci-only-not-a-production-secret-yantra-verification
+      DEBUG: "False"
+      DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://yantra:ci-only-password@localhost:5432/yantra' || 'sqlite:///ci.sqlite3' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile Python source
+        run: python -m compileall -q apps config
+      - name: Django checks
+        run: python manage.py check
+      - name: Generate initial migrations (temporary until committed)
+        run: python manage.py makemigrations accounts foodtrucks menu cart subscriptions orders payments
+      - name: Check migration consistency
+        run: python manage.py makemigrations --check --dry-run
+      - name: Apply migrations and seed roles
+        run: |
+          python manage.py migrate --noinput
+          python manage.py setup_roles
+      - name: Run full test suite
+        run: python manage.py test --noinput --verbosity 2
+      - name: Preserve generated migrations for review
+        if: always() && matrix.database == 'sqlite'
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-migrations
+          path: backend/apps/*/migrations/*.py
+          if-no-files-found: warn
