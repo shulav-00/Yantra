@@ -3,11 +3,16 @@ from django.conf import settings
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 from django.urls import include, path
 from django.http import JsonResponse
+from config.web import web_asset, web_index, web_config
 
 def health(request):
     return JsonResponse({"status": "ok"})
 
 urlpatterns = [
+    path("", web_index),
+    path("app/<path:name>", web_asset),
+    path("sw.js", web_asset, {"name": "sw.js"}),
+    path("web-config/", web_config),
     path("admin/", admin.site.urls),
     path("api/v1/accounts/", include("apps.accounts.urls")),
     path("api/v1/foodtrucks/", include("apps.foodtrucks.urls")),

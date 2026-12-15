@@ -20,3 +20,5 @@ Food truck ordering platform with a modular Django REST backend and planned Reac
 Development takes place on the develop branch.
 
 Realtime architecture and local setup: [REALTIME.md](docs/REALTIME.md).
+
+Web-first frontend: [frontend/README.md](frontend/README.md). Start Django and open http://localhost:8000/.

@@ -83,3 +83,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 17: backend baseline candidate
 - CI 49601596709 passed 71 PostgreSQL tests and 64 SQLite tests (7 skipped), including all eight realtime tests.
 - Resolved schema component/operation naming collisions in source, configured explicit status enum names, added a regression and made schema warnings fatal. Candidate 0.1.0-rc.1 documented; new CI pending. Actual Stripe and production gates outstanding.
+
+## Phase 18: web-first integration
+- Release candidate CI 49602870167 failed on nested enum override import paths. Replaced with explicit choice pairs.
+- Added same-origin web PWA with real REST customer and business workflows, Stripe.js sandbox payment initiation and REST polling. Browser WebSocket auth, complete management UI and browser acceptance testing remain pending. CI pending.

@@ -80,10 +80,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
-        "CartStatusEnum": "apps.cart.models.Cart.Status.choices",
-        "OrderStatusEnum": "apps.orders.models.Order.Status.choices",
-        "PaymentStatusEnum": "apps.payments.models.Payment.Status.choices",
-        "SubscriptionStatusEnum": "apps.subscriptions.models.Subscription.Status.choices",
+        "CartStatusEnum": [("active","Active"),("merged","Merged"),("expired","Expired"),("converted","Converted")],
+        "OrderStatusEnum": [("pending_payment","Pending payment"),("confirmed","Confirmed"),("accepted","Accepted"),("preparing","Preparing"),("ready","Ready"),("completed","Completed"),("cancelled","Cancelled"),("expired","Expired")],
+        "PaymentStatusEnum": [("pending","Pending"),("succeeded","Succeeded"),("cancelled","Cancelled"),("review","Needs reconciliation")],
+        "SubscriptionStatusEnum": [("pending","Pending"),("active","Active"),("cancelled","Cancelled")],
     },
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
@@ -99,3 +99,5 @@ CHANNEL_LAYERS = {
         "CONFIG": {"hosts": [REDIS_URL], "capacity": 100, "expiry": 60, "group_expiry": 86400},
     } if REDIS_URL else {"BACKEND": "channels.layers.InMemoryChannelLayer"}
 }
+
+STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
