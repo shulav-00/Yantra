@@ -46,6 +46,8 @@ def subscribe(*, actor, plan_id, truck=None, user=None):
         if existing.plan_id == plan.pk:
             return existing, False
         raise ValidationError("Cancel the current subscription before choosing another.")
+    if truck is not None:
+        ensure_catalogue_fits(truck, plan)
     # Hourly is postpaid; no upfront charge. Monthly paid plans await verified payment.
     status = Subscription.Status.PENDING if plan.billing_model == SubscriptionPlan.Billing.MONTHLY else Subscription.Status.ACTIVE
     return Subscription.objects.create(plan=plan, food_truck=truck, user=user, status=status,
@@ -79,6 +81,7 @@ def start_usage(truck, *, now=None):
     sub = current_subscription(truck=truck)
     if sub is None or sub.status != Subscription.Status.ACTIVE:
         raise ValidationError("An active food truck subscription is required to open.")
+    ensure_catalogue_fits(truck, sub.plan)
     session, _ = UsageSession.objects.get_or_create(
         food_truck=truck, ended_at=None,
         defaults={"subscription": sub, "started_at": now or timezone.now(),
@@ -118,3 +121,12 @@ def check_catalogue_limit(truck, *, kind):
         raise ValueError("Unknown catalogue quota")
     if limit is not None and count >= limit:
         raise ValidationError("Subscription catalogue limit reached.")
+
+
+def ensure_catalogue_fits(truck, plan):
+    """Drafts may be created before enrolment, but cannot bypass plan quotas."""
+    from apps.menu.models import Menu, MenuItem
+    if plan.max_menus is not None and Menu.objects.filter(food_truck=truck).count() > plan.max_menus:
+        raise ValidationError("Existing catalogue exceeds plan menu limit.")
+    if plan.max_menu_items is not None and MenuItem.objects.filter(category__menu__food_truck=truck).count() > plan.max_menu_items:
+        raise ValidationError("Existing catalogue exceeds plan item limit.")

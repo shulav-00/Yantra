@@ -67,3 +67,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 12: cross-application testing
 - Run 49595266871 passed 48 tests per database and OpenAPI validation (0 errors, 4 warnings).
 - Added five cross-domain API workflows with genuine JWT and locally signed Stripe events, mocked network calls, and cancellation/refund worker coverage. Fresh CI pending; see INTEGRATION_TESTING.md.
+
+## Phase 13: concurrency and security
+- Run 49596556514 passed 53/53 on each database. Added seven PostgreSQL concurrent transaction regressions and hardening for cart locks, subscription quota bypass and payment endpoint throttling. New CI pending; see SECURITY.md.

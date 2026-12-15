@@ -72,7 +72,7 @@ def ensure_truck(truck):
 @transaction.atomic
 def get_or_create_cart(request, truck_id):
     owner = identity(request, lock=True)
-    truck = FoodTruck.objects.filter(pk=truck_id, is_active=True).first()
+    truck = FoodTruck.objects.select_for_update().filter(pk=truck_id, is_active=True).first()
     if truck is None:
         raise NotFound("Food truck not found.")
     ensure_truck(truck)
@@ -108,6 +108,7 @@ def write_options(line, options):
 @transaction.atomic
 def add_item(request, cart_id, *, menu_item_id, quantity, option_ids, special_instructions=""):
     cart = locked_cart(request, cart_id)
+    cart.food_truck = FoodTruck.objects.select_for_update().get(pk=cart.food_truck_id)
     if cart.items.count() >= MAX_LINES:
         raise ValidationError("Cart line limit reached.")
     item, options = validate_selection(cart, menu_item_id, option_ids)
@@ -121,6 +122,7 @@ def add_item(request, cart_id, *, menu_item_id, quantity, option_ids, special_in
 @transaction.atomic
 def update_item(request, cart_id, line_id, **data):
     cart = locked_cart(request, cart_id)
+    cart.food_truck = FoodTruck.objects.select_for_update().get(pk=cart.food_truck_id)
     line = cart.items.filter(pk=line_id).first()
     if line is None:
         raise NotFound("Cart item not found.")

@@ -7,6 +7,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from apps.accounts.permissions import IsPlatformAdmin, IsFoodTruckOwner
 from apps.foodtrucks.services import managed_trucks
@@ -30,6 +31,8 @@ def provider_response(payment):
 
 
 class OrderPayment(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_order'
     permission_classes = [AllowAny]
 
     @extend_schema(request=None, responses=PaymentIntentSerializer)
@@ -87,6 +90,8 @@ class GenerateInvoice(APIView):
 
 
 class InvoicePayment(APIView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_invoice'
     permission_classes = [IsFoodTruckOwner]
 
     @extend_schema(request=None, responses=PaymentIntentSerializer)

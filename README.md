@@ -14,6 +14,7 @@ Food truck ordering platform with a modular Django REST backend and planned Reac
 - [Backend verification](docs/VERIFICATION.md)
 - [API documentation](docs/API.md)
 - [Integration testing](docs/INTEGRATION_TESTING.md)
+- [Security and concurrency](docs/SECURITY.md)
 - [Development progress](docs/PROGRESS.md)
 
 Development takes place on the develop branch.
