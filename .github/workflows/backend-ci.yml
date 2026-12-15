@@ -49,8 +49,6 @@ jobs:
         run: python -m compileall -q apps config
       - name: Django checks
         run: python manage.py check
-      - name: Generate initial migrations (temporary until committed)
-        run: python manage.py makemigrations accounts foodtrucks menu cart subscriptions orders payments
       - name: Check migration consistency
         run: python manage.py makemigrations --check --dry-run
       - name: Apply migrations and seed roles
@@ -59,10 +57,3 @@ jobs:
           python manage.py setup_roles
       - name: Run full test suite
         run: python manage.py test --noinput --verbosity 2
-      - name: Preserve generated migrations for review
-        if: always() && matrix.database == 'sqlite'
-        uses: actions/upload-artifact@v4
-        with:
-          name: generated-migrations
-          path: backend/apps/*/migrations/*.py
-          if-no-files-found: warn

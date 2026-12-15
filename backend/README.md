@@ -12,7 +12,7 @@ Replace SECRET_KEY in .env with the generated value. On Windows use .venv\Script
 SQLite is the local fallback; set DATABASE_URL to an existing PostgreSQL database to use PostgreSQL.
 
     python manage.py check
-    python manage.py makemigrations accounts foodtrucks menu cart subscriptions orders payments
+    python manage.py makemigrations --check --dry-run
     python manage.py migrate
     python manage.py setup_roles
     python manage.py test

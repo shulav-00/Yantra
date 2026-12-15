@@ -30,3 +30,6 @@ Static fixes in this phase: refresh menu model after acquiring the truck lock an
 
 ## First CI result
 Run 49589499733: 35/47 tests passed on each database; 12 errors shared the cart argument mismatch. The view now explicitly maps food_truck_id to truck_id. Generated migrations were uploaded as artifact 16903002060; not yet reviewed or committed. Re-run CI to verify the fix and uncover any previously masked failures.
+
+## Second CI result and migration baseline
+Run 49590538699 passed all 47 tests on each database. The exact seven generated migration files from artifact 16905331281 are now versioned. CI no longer generates migrations automatically; makemigrations --check --dry-run is a strict gate. A fresh run must verify the committed baseline. Earlier sections describe historical setup.

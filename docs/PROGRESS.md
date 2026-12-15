@@ -55,3 +55,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 10 — first CI findings
 - Run 49589499733: both database jobs passed installation, syntax, Django checks, migration generation/application and role setup. Each ran 47 tests with 12 errors (35 passed); all reported errors stemmed from the cart view passing food_truck_id to a service expecting truck_id.
 - Fixed the argument mapping without changing the public API. Existing cart/order tests serve as regression coverage; fresh CI results pending.
+
+## Phase 10 — verified baseline
+- CI run 49590538699 passed 47/47 tests on both SQLite and PostgreSQL. Initial migrations retrieved from its artifact 16905331281 (archive SHA256 verified, Python syntax checked) and committed.
+- CI now rejects uncommitted model changes instead of generating migrations automatically. Fresh verification of committed migrations pending.
