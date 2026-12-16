@@ -71,6 +71,16 @@ const trucks=list(await api("foodtrucks/manage/"));html('<h1>Business dashboard<
 form("new-truck",async d=>{await api("foodtrucks/manage/",{method:"POST",body:{...Object.fromEntries(d),is_active:true}});await go("business")});
 screen.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>run(async()=>{await api("foodtrucks/manage/"+b.dataset.toggle+"/",{method:"PATCH",body:{is_open:b.dataset.open!=="true"}});await go("business")}));
 screen.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>run(async()=>{const id=Number(b.dataset.manage);await manage(id);subscribe("truck",id,()=>refreshKitchen(id))}));
+for(const t of trucks){
+ const host=document.querySelector("#manage-"+t.id);
+ const panel=document.createElement("div");panel.className="card catalogue-editor";
+ panel.innerHTML='<h3>Truck settings</h3><form><label>Name<input name="name" required></label><label>Location<input name="location"></label><label>Description<textarea name="description"></textarea></label><label><input type="checkbox" name="is_active">Active</label><label><input type="checkbox" name="auto_accept_orders">Automatically accept paid orders</label><button>Save settings</button></form><p><a href="/?truck='+t.id+'" target="_blank" rel="noopener">Open public ordering page</a></p><button data-copy>Copy ordering link</button> <button data-edit>Open catalogue editor</button><div data-editor></div>';
+ host.before(panel);
+ const editorForm=panel.querySelector("form");for(const key of ["name","location","description"])editorForm.elements[key].value=t[key]||"";for(const key of ["is_active","auto_accept_orders"])editorForm.elements[key].checked=!!t[key];
+ editorForm.onsubmit=e=>{e.preventDefault();run(async()=>{const data=Object.fromEntries(new FormData(editorForm));data.is_active=editorForm.elements.is_active.checked;data.auto_accept_orders=editorForm.elements.auto_accept_orders.checked;await api("foodtrucks/manage/"+t.id+"/",{method:"PATCH",body:data});await go("business")})};
+ panel.querySelector("[data-copy]").onclick=()=>run(async()=>{await navigator.clipboard.writeText(location.origin+"/?truck="+t.id);show("Ordering link copied.")});
+ panel.querySelector("[data-edit]").onclick=()=>run(()=>editCatalogue(panel.querySelector("[data-editor]"),0,t.id));
+}
 const plans=list(await api("subscriptions/plans/")),subs=list(await api("subscriptions/")),invoices=list(await api("payments/invoices/"));
 document.querySelector("#billing").innerHTML='<h2>Subscriptions & billing</h2><form id="subscribe"><label>Truck<select name="food_truck_id">'+trucks.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("")+'</select></label><label>Plan<select name="plan_id">'+plans.filter(p=>p.audience==="truck").map(p=>'<option value="'+p.id+'">'+esc(p.name)+" · "+money(p.rate)+'</option>').join("")+'</select></label><button>Subscribe</button></form>'+subs.map(s=>'<p>Subscription #'+s.id+' · '+esc(s.status)+' <button data-sub="'+s.id+'">Cancel</button></p>').join("")+invoices.map(i=>'<p>Invoice '+esc(i.id)+' · '+money(i.total)+' · '+(i.paid_at?"Paid":"Unpaid")+' <button data-invoice="'+esc(i.id)+'" '+(i.paid_at?"disabled":"")+'>Pay</button></p>').join("")+'<div id="payment"></div>';
 form("subscribe",async d=>{await api("subscriptions/",{method:"POST",body:{food_truck_id:Number(d.get("food_truck_id")),plan_id:Number(d.get("plan_id"))}});await go("business")});
@@ -90,7 +100,7 @@ async function bootstrap(){
  const initial=new URLSearchParams(location.search).get("truck");
  if(initial&&/^\d+$/.test(initial)){state.truck=Number(initial);await go("menu")}else await go("discover");
 }
-run(bootstrap);
+
 
 async function refreshKitchen(id){
  const g=generation,rows=list(await api("orders/manage/trucks/"+id+"/"));
@@ -100,3 +110,32 @@ async function refreshKitchen(id){
  target.innerHTML=rows.map(o=>'<div class="card"><p>'+esc(o.status)+' · '+money(o.total)+'</p>'+o.items.map(i=>'<p>'+esc(i.name)+' × '+i.quantity+'</p>').join("")+(actions[o.status]||[]).map(a=>'<button data-action="'+o.id+":"+a+'">'+a+'</button>').join(" ")+'</div>').join("")||"<p>No paid orders yet.</p>";
  target.querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>run(async()=>{const [o,a]=b.dataset.action.split(":");await api("orders/manage/"+o+"/"+a+"/",{method:"POST",body:a==="reject"?{reason:"Rejected by owner"}:{}});await refreshKitchen(id)}));
 }
+
+const catalogueLevels=[
+ {name:"menu",collection:id=>"menu/manage/trucks/"+id+"/menus/",detail:id=>"menu/manage/menus/"+id+"/",fields:[["name","text"],["description","textarea"],["is_active","bool"]]},
+ {name:"category",collection:id=>"menu/manage/menus/"+id+"/categories/",detail:id=>"menu/manage/categories/"+id+"/",fields:[["name","text"],["sort_order","int"],["is_active","bool"]]},
+ {name:"food item",collection:id=>"menu/manage/categories/"+id+"/items/",detail:id=>"menu/manage/items/"+id+"/",fields:[["name","text"],["description","textarea"],["price","decimal"],["sort_order","int"],["is_available","bool"]]},
+ {name:"modifier group",collection:id=>"menu/manage/items/"+id+"/modifier-groups/",detail:id=>"menu/manage/modifier-groups/"+id+"/",fields:[["name","text"],["min_selections","int"],["max_selections","int"],["is_active","bool"]]},
+ {name:"modifier option",collection:id=>"menu/manage/modifier-groups/"+id+"/options/",detail:id=>"menu/manage/options/"+id+"/",fields:[["name","text"],["price_delta","decimal"],["is_available","bool"]]}
+];
+async function allPages(path){
+ const result=[];let page=1;
+ while(true){const r=await api(path+(path.includes("?")?"&":"?")+"page="+page);if(Array.isArray(r))return r;result.push(...r.results);if(!r.next)return result;page++}
+}
+function catalogueForm(level,record,onSave){
+ const form=document.createElement("form");
+ for(const [name,type] of level.fields){const label=document.createElement("label");label.textContent=name.replaceAll("_"," ");const input=document.createElement(type==="textarea"?"textarea":"input");input.name=name;
+ if(type==="bool"){input.type="checkbox";input.checked=record?!!record[name]:true}
+ else{if(type==="int"||type==="decimal"){input.type="number";input.min=name==="max_selections"?"1":"0";input.step=type==="decimal"?".01":"1";input.required=true}else if(type!=="textarea"){input.type="text";input.required=name==="name"}input.value=record?.[name]??(type==="int"?(name==="max_selections"?1:0):type==="decimal"?"0.00":"")}
+ label.append(input);form.append(label)}
+ const button=document.createElement("button");button.textContent=record?"Save changes":"Create "+level.name;form.append(button);const status=document.createElement("p");status.setAttribute("role","status");form.append(status);
+ form.onsubmit=e=>{e.preventDefault();run(async()=>{const body={};for(const [name,type] of level.fields){const input=form.elements[name];body[name]=type==="bool"?input.checked:type==="int"?Number(input.value):input.value}try{await onSave(body);status.textContent="Saved.";status.className="saved"}catch(e){status.textContent=e.message;status.className="editor-error"}})};return form
+}
+async function editCatalogue(host,index,parent){
+ const level=catalogueLevels[index],rows=await allPages(level.collection(parent));if(!host.isConnected)return;
+ host.replaceChildren();const title=document.createElement("h3");title.textContent=level.name+" management";host.append(title);
+ const create=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Add "+level.name;create.append(summary,catalogueForm(level,null,async body=>{await api(level.collection(parent),{method:"POST",body});await editCatalogue(host,index,parent)}));host.append(create);
+ for(const row of rows){const detail=document.createElement("details");const heading=document.createElement("summary");heading.textContent=row.name;detail.append(heading,catalogueForm(level,row,async body=>{const updated=await api(level.detail(row.id),{method:"PATCH",body});heading.textContent=updated.name}));
+ if(index+1<catalogueLevels.length){const button=document.createElement("button");button.type="button";button.textContent="Manage "+catalogueLevels[index+1].name+"s";const child=document.createElement("div");child.className="nested";button.onclick=()=>run(()=>editCatalogue(child,index+1,row.id));detail.append(button,child)}host.append(detail)}
+}
+run(bootstrap);

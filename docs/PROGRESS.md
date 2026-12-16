@@ -95,3 +95,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 20: persistent browser authentication
 - CI 49763088826 passed 78 PostgreSQL tests and 71 SQLite tests (7 skipped).
 - Added same-origin CSRF-protected browser login/refresh/logout, path-scoped HttpOnly rotating refresh cookie, in-memory access token restoration and four regression tests. CI pending. Native JWT contract unchanged.
+
+## Phase 21: owner management
+- CI 49765526365 passed 82 PostgreSQL tests and 75 SQLite tests (7 skipped).
+- Added nested catalogue editor, owner settings, public ordering links, dynamic PWA icon configuration. Original binary logo upload and browser acceptance remain pending.
