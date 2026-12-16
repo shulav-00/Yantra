@@ -1,5 +1,5 @@
 const screen=document.querySelector("#screen"),notice=document.querySelector("#notice");
-const state={page:"discover",access:null,refresh:null,user:null,guest:sessionStorage.getItem("yantra.guest"),orderTokens:JSON.parse(sessionStorage.getItem("yantra.orders")||"{}"),truck:null,cart:null,order:null};
+const state={page:"discover",access:null,user:null,session:false,guest:sessionStorage.getItem("yantra.guest"),orderTokens:JSON.parse(sessionStorage.getItem("yantra.orders")||"{}"),truck:null,cart:null,order:null};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"$"+esc(v)+" AUD", list=r=>r.results||r;
 const show=(msg)=>notice.textContent=msg||"";
@@ -15,6 +15,18 @@ function subscribe(kind,id,onChange){
  const fallback=setInterval(update,15000);live={stop(){closed=true;clearTimeout(timeout);clearInterval(fallback);if(socket){socket.onclose=null;socket.close()}}};connect();
 }
 
+let csrfToken=null;
+async function browserAuth(action,body={}){
+ if(!csrfToken){const r=await fetch("/browser-auth/csrf/",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Session service unavailable.");csrfToken=(await r.json()).csrfToken}
+ const r=await fetch("/browser-auth/"+action+"/",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","X-CSRFToken":csrfToken},body:JSON.stringify(body)});
+ const data=await r.json().catch(()=>({detail:"Session request failed."}));
+ if(!r.ok){const e=Error(data.detail||"Session request failed.");e.status=r.status;throw e}
+ return data;
+}
+async function restoreSession(){
+ if(!refreshing)refreshing=(async()=>{try{const t=await browserAuth("refresh");state.access=t.access;state.session=true;return true}catch(e){if(e.status===401){state.access=null;state.session=false;state.user=null;return false}throw e}})().finally(()=>refreshing=null);
+ return refreshing;
+}
 async function api(path,{method="GET",body,auth=true,guest=false,order=null,retry=true}={}){
  const headers={Accept:"application/json"};
  if(body!==undefined)headers["Content-Type"]="application/json";
@@ -22,9 +34,9 @@ async function api(path,{method="GET",body,auth=true,guest=false,order=null,retr
  else if(order&&state.orderTokens[order])headers["X-Order-Token"]=state.orderTokens[order];
  else if(guest&&state.guest)headers["X-Guest-Token"]=state.guest;
  const r=await fetch("/api/v1/"+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"same-origin"});
- if(r.status===401&&auth&&state.refresh&&retry){
-  if(!refreshing)refreshing=api("accounts/token/refresh/",{method:"POST",body:{refresh:state.refresh},auth:false,retry:false}).then(t=>{state.access=t.access;state.refresh=t.refresh||state.refresh}).finally(()=>refreshing=null);
-  await refreshing;return api(path,{method,body,auth,guest,order,retry:false});
+ if(r.status===401&&auth&&state.session&&retry){
+  if(await restoreSession())return api(path,{method,body,auth,guest,order,retry:false});
+  stopLive();throw Error("Session expired. Sign in again.");
  }
  if(r.status===204)return null;
  const data=await r.json().catch(()=>({detail:"Server response unavailable"}));
@@ -50,9 +62,9 @@ async function track(){const id=state.order, o=await api("orders/"+id+"/",{order
 bind("pay",()=>pay("orders/"+id+"/",id));bind("cancel",async()=>{await api("orders/"+id+"/cancel/",{method:"POST",body:{},order:id});await go("track")});
 const g=generation;subscribe("order",id,async()=>{const current=await api("orders/"+id+"/",{order:id});if(g!==generation)return;document.querySelector("#status").textContent=current.status.replaceAll("_"," ");document.querySelector("#pay").disabled=current.status!=="pending_payment";document.querySelector("#cancel").disabled=!["pending_payment","confirmed","accepted","preparing"].includes(current.status)})}
 async function pay(path,order=null){const cfg=await fetch("/web-config/",{cache:"no-store"}).then(r=>r.json());if(!cfg.stripe_publishable_key||!window.Stripe)throw Error("Stripe test payments are not configured.");const p=await api("payments/"+path,{method:"POST",order});const stripe=window.Stripe(cfg.stripe_publishable_key,p.connected_account?{stripeAccount:p.connected_account}:{});const elements=stripe.elements({clientSecret:p.client_secret});const target=document.querySelector("#payment");target.innerHTML='<form id="stripe-form"><div id="payment-element"></div><button>Confirm test payment</button></form>';elements.create("payment").mount("#payment-element");form("stripe-form",async()=>{const result=await stripe.confirmPayment({elements,redirect:"if_required",confirmParams:{return_url:location.origin+"/"}});if(result.error)throw Error(result.error.message);show("Payment submitted. Awaiting verified server confirmation.")})}
-async function account(){if(state.access){state.user=await api("accounts/me/");html("<h1>Account</h1><p>"+esc(state.user.username)+"</p><p>"+esc(state.user.roles.join(", "))+"</p><button id='logout'>Sign out</button>");bind("logout",async()=>{try{await api("accounts/logout/",{method:"POST",body:{refresh:state.refresh}})}finally{state.access=state.refresh=state.user=null;await go("discover")}});return}
+async function account(){if(state.access){state.user=await api("accounts/me/");html("<h1>Account</h1><p>"+esc(state.user.username)+"</p><p>"+esc(state.user.roles.join(", "))+"</p><button id='logout'>Sign out</button>");bind("logout",async()=>{stopLive();if(refreshing)await refreshing;await browserAuth("logout");state.access=state.user=null;state.session=false;await go("discover")});return}
 html('<h1>Welcome to Yantra</h1><div class="grid"><form id="login" class="card"><h2>Sign in</h2><label>Username<input name="username" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form><form id="register" class="card"><h2>Create account</h2><label>Username<input name="username" required></label><label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" required autocomplete="new-password"></label><button>Register</button></form></div>');
-async function login(d){const tokens=await api("accounts/login/",{method:"POST",auth:false,body:{username:d.get("username"),password:d.get("password")}});state.access=tokens.access;state.refresh=tokens.refresh;state.user=await api("accounts/me/");if(state.guest){try{await api("cart/merge/",{method:"POST",body:{guest_token:state.guest}});state.guest=null;sessionStorage.removeItem("yantra.guest")}catch(e){show("Guest cart could not be merged: "+e.message)}}await go("account")}
+async function login(d){const tokens=await browserAuth("login",{username:d.get("username"),password:d.get("password")});state.access=tokens.access;state.session=true;state.user=await api("accounts/me/");if(state.guest){try{await api("cart/merge/",{method:"POST",body:{guest_token:state.guest}});state.guest=null;sessionStorage.removeItem("yantra.guest")}catch(e){show("Guest cart could not be merged: "+e.message)}}await go("account")}
 form("login",login);form("register",async d=>{await api("accounts/register/",{method:"POST",auth:false,body:Object.fromEntries(d)});await login(d)})}
 async function business(){if(!state.access){html("<h1>Business dashboard</h1><p>Sign in as an authorised food truck owner.</p><button id='signin'>Sign in</button>");bind("signin",()=>go("account"));return}
 const trucks=list(await api("foodtrucks/manage/"));html('<h1>Business dashboard</h1><form id="new-truck" class="card"><h2>Create food truck</h2><label>Name<input name="name" required></label><label>Location<input name="location"></label><label>Description<textarea name="description"></textarea></label><button>Create truck</button></form>'+trucks.map(t=>'<article class="card"><h2>'+esc(t.name)+'</h2><p>'+esc(t.is_open?"Open":"Closed")+'</p><button data-toggle="'+t.id+'" data-open="'+t.is_open+'">'+(t.is_open?"Close truck":"Open truck")+'</button> <button data-manage="'+t.id+'">Manage orders & menu</button><div id="manage-'+t.id+'"></div></article>').join("")+'<div id="billing"></div>');
@@ -73,7 +85,12 @@ target.querySelectorAll("[data-categories]").forEach(b=>b.onclick=()=>run(async(
 }
 window.addEventListener("online",()=>document.querySelector("#connection").textContent="Online");window.addEventListener("offline",()=>{document.querySelector("#connection").textContent="Offline";show("Internet connection required for ordering and payments.")});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-const initial=new URLSearchParams(location.search).get("truck");if(initial&&/^\d+$/.test(initial)){state.truck=Number(initial);go("menu")}else go("discover");
+async function bootstrap(){
+ try{await restoreSession()}catch(e){show("Session restoration unavailable. Sign in again if needed.")}
+ const initial=new URLSearchParams(location.search).get("truck");
+ if(initial&&/^\d+$/.test(initial)){state.truck=Number(initial);await go("menu")}else await go("discover");
+}
+run(bootstrap);
 
 async function refreshKitchen(id){
  const g=generation,rows=list(await api("orders/manage/trucks/"+id+"/"));

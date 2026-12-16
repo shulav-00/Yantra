@@ -101,3 +101,8 @@ CHANNEL_LAYERS = {
 }
 
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default="")
+
+# Disable only for local HTTP development; production requires HTTPS.
+BROWSER_COOKIE_SECURE = env.bool('BROWSER_COOKIE_SECURE', default=not DEBUG)
+CSRF_COOKIE_SECURE = BROWSER_COOKIE_SECURE
+CSRF_COOKIE_HTTPONLY = True

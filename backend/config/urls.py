@@ -3,6 +3,7 @@ from django.conf import settings
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 from django.urls import include, path
 from django.http import JsonResponse
+from config import browser_auth
 from config.web import web_asset, web_index, web_config
 
 def health(request):
@@ -10,6 +11,10 @@ def health(request):
 
 urlpatterns = [
     path("", web_index),
+    path("browser-auth/csrf/", browser_auth.csrf),
+    path("browser-auth/login/", browser_auth.login),
+    path("browser-auth/refresh/", browser_auth.refresh),
+    path("browser-auth/logout/", browser_auth.logout),
     path("app/<path:name>", web_asset),
     path("sw.js", web_asset, {"name": "sw.js"}),
     path("web-config/", web_config),

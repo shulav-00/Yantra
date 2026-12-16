@@ -91,3 +91,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 19: browser realtime
 - CI 49607463010 passed 75 PostgreSQL tests and 68 SQLite tests (7 skipped), including strict OpenAPI and frontend syntax checks.
 - Added scoped one-use browser tickets, WebSocket reconnect and REST fallback, selected kitchen live updates and three Redis-backed browser handshake regressions. Fresh CI pending.
+
+## Phase 20: persistent browser authentication
+- CI 49763088826 passed 78 PostgreSQL tests and 71 SQLite tests (7 skipped).
+- Added same-origin CSRF-protected browser login/refresh/logout, path-scoped HttpOnly rotating refresh cookie, in-memory access token restoration and four regression tests. CI pending. Native JWT contract unchanged.
