@@ -58,3 +58,41 @@ class FoodTruckTests(APITestCase):
         response = self.client.patch(BASE + f"manage/{self.truck.pk}/", {"is_active": False, "is_open": True}, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.data["is_open"])
+
+    def test_admin_ownership_screen_and_owner_menu_access(self):
+        from django.urls import reverse
+        url = reverse("admin:foodtrucks_foodtruck_owners", args=[self.truck.pk])
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), "Current owners")
+        response = self.client.post(url, {"user": self.other.pk, "operation": "add"})
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(self.truck.owners.filter(pk=self.other.pk).exists())
+        self.client.logout()
+        self.client.force_authenticate(self.other)
+        result = self.client.post(f"/api/v1/menu/manage/trucks/{self.truck.pk}/menus/",
+                                  {"name": "Owner menu", "is_active": True}, format="json")
+        self.assertEqual(result.status_code, 201, result.data)
+        self.client.force_authenticate(self.customer)
+        self.assertEqual(self.client.post(f"/api/v1/menu/manage/trucks/{self.truck.pk}/menus/",
+                          {"name":"Denied"}, format="json").status_code, 403)
+
+    def test_admin_ownership_screen_rejects_invalid_assignment(self):
+        from django.urls import reverse
+        url = reverse("admin:foodtrucks_foodtruck_owners", args=[self.truck.pk])
+        self.client.force_login(self.admin)
+        response = self.client.post(url, {"user":self.customer.pk,"operation":"add"})
+        self.assertContains(response, "Target must be an active food truck owner")
+        self.assertFalse(self.truck.owners.filter(pk=self.customer.pk).exists())
+        response = self.client.post(url, {"user":self.owner.pk,"operation":"remove"})
+        self.assertContains(response, "retain at least one owner")
+        self.assertTrue(self.truck.owners.filter(pk=self.owner.pk).exists())
+
+    def test_staff_without_superuser_cannot_manage_ownership(self):
+        from django.urls import reverse
+        self.owner.is_staff = True
+        self.owner.save(update_fields=["is_staff"])
+        self.client.force_login(self.owner)
+        url = reverse("admin:foodtrucks_foodtruck_owners", args=[self.truck.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(url, {"user":self.other.pk,"operation":"add"}).status_code, 403)
+        self.assertFalse(self.truck.owners.filter(pk=self.other.pk).exists())

@@ -1,0 +1,8 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<p><a href="{% url 'admin:foodtrucks_foodtruck_changelist' %}">Back to food trucks</a></p>
+<h2>Current owners</h2>
+<ul>{% for membership in memberships %}<li>{{ membership.user.username }} (ID {{ membership.user_id }})</li>{% empty %}<li>No owners assigned.</li>{% endfor %}</ul>
+<p>To assign a regular user, first give them the Food Truck Owner group under Users. Staff or superuser privileges are not required.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="submit" value="Update ownership"></form>
+{% endblock %}

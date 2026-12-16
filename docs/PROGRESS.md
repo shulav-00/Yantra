@@ -99,3 +99,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 21: owner management
 - CI 49765526365 passed 82 PostgreSQL tests and 75 SQLite tests (7 skipped).
 - Added nested catalogue editor, owner settings, public ordering links, dynamic PWA icon configuration. Original binary logo upload and browser acceptance remain pending.
+
+## Phase 22: owner onboarding usability fix
+- Added administrator-only ownership assignment in Django admin and PWA, explicit role/empty-truck guidance, and three regressions for assignment, menu access, invalid membership changes and staff permission boundaries. Existing ownership security retained; CI pending.

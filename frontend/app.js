@@ -67,7 +67,9 @@ html('<h1>Welcome to Yantra</h1><div class="grid"><form id="login" class="card">
 async function login(d){const tokens=await browserAuth("login",{username:d.get("username"),password:d.get("password")});state.access=tokens.access;state.session=true;state.user=await api("accounts/me/");if(state.guest){try{await api("cart/merge/",{method:"POST",body:{guest_token:state.guest}});state.guest=null;sessionStorage.removeItem("yantra.guest")}catch(e){show("Guest cart could not be merged: "+e.message)}}await go("account")}
 form("login",login);form("register",async d=>{await api("accounts/register/",{method:"POST",auth:false,body:Object.fromEntries(d)});await login(d)})}
 async function business(){if(!state.access){html("<h1>Business dashboard</h1><p>Sign in as an authorised food truck owner.</p><button id='signin'>Sign in</button>");bind("signin",()=>go("account"));return}
-const trucks=list(await api("foodtrucks/manage/"));html('<h1>Business dashboard</h1><form id="new-truck" class="card"><h2>Create food truck</h2><label>Name<input name="name" required></label><label>Location<input name="location"></label><label>Description<textarea name="description"></textarea></label><button>Create truck</button></form>'+trucks.map(t=>'<article class="card"><h2>'+esc(t.name)+'</h2><p>'+esc(t.is_open?"Open":"Closed")+'</p><button data-toggle="'+t.id+'" data-open="'+t.is_open+'">'+(t.is_open?"Close truck":"Open truck")+'</button> <button data-manage="'+t.id+'">Manage orders & menu</button><div id="manage-'+t.id+'"></div></article>').join("")+'<div id="billing"></div>');
+state.user=await api("accounts/me/");
+if(!state.user.roles.some(r=>r==="Admin"||r==="Food Truck Owner")){html("<h1>Business dashboard</h1><p>Your account needs the Food Truck Owner role. Ask a platform administrator to grant it.</p>");return}
+const trucks=await allPages("foodtrucks/manage/");html('<h1>Business dashboard</h1><form id="new-truck" class="card"><h2>Create food truck</h2><label>Name<input name="name" required></label><label>Location<input name="location"></label><label>Description<textarea name="description"></textarea></label><button>Create truck</button></form>'+trucks.map(t=>'<article class="card"><h2>'+esc(t.name)+'</h2><p>'+esc(t.is_open?"Open":"Closed")+'</p><button data-toggle="'+t.id+'" data-open="'+t.is_open+'">'+(t.is_open?"Close truck":"Open truck")+'</button> <button data-manage="'+t.id+'">Manage orders & menu</button><div id="manage-'+t.id+'"></div></article>').join("")+'<div id="billing"></div>');
 form("new-truck",async d=>{await api("foodtrucks/manage/",{method:"POST",body:{...Object.fromEntries(d),is_active:true}});await go("business")});
 screen.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>run(async()=>{await api("foodtrucks/manage/"+b.dataset.toggle+"/",{method:"PATCH",body:{is_open:b.dataset.open!=="true"}});await go("business")}));
 screen.querySelectorAll("[data-manage]").forEach(b=>b.onclick=()=>run(async()=>{const id=Number(b.dataset.manage);await manage(id);subscribe("truck",id,()=>refreshKitchen(id))}));
@@ -81,6 +83,8 @@ for(const t of trucks){
  panel.querySelector("[data-copy]").onclick=()=>run(async()=>{await navigator.clipboard.writeText(location.origin+"/?truck="+t.id);show("Ordering link copied.")});
  panel.querySelector("[data-edit]").onclick=()=>run(()=>editCatalogue(panel.querySelector("[data-editor]"),0,t.id));
 }
+if(state.user.roles.includes("Admin")){const section=document.createElement("section");section.className="card";section.innerHTML="<h2>Platform administration</h2><p>Grant owner roles and assign users to specific food trucks.</p><button type=\"button\">Manage users and ownership</button><div></div>";screen.prepend(section);section.querySelector("button").onclick=()=>run(()=>adminOwners(section.lastElementChild,trucks));}
+if(!trucks.length){const hint=document.createElement("p");hint.textContent="No food trucks assigned. Create your own truck above, or ask a platform administrator to assign an existing truck.";screen.append(hint)}
 const plans=list(await api("subscriptions/plans/")),subs=list(await api("subscriptions/")),invoices=list(await api("payments/invoices/"));
 document.querySelector("#billing").innerHTML='<h2>Subscriptions & billing</h2><form id="subscribe"><label>Truck<select name="food_truck_id">'+trucks.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("")+'</select></label><label>Plan<select name="plan_id">'+plans.filter(p=>p.audience==="truck").map(p=>'<option value="'+p.id+'">'+esc(p.name)+" · "+money(p.rate)+'</option>').join("")+'</select></label><button>Subscribe</button></form>'+subs.map(s=>'<p>Subscription #'+s.id+' · '+esc(s.status)+' <button data-sub="'+s.id+'">Cancel</button></p>').join("")+invoices.map(i=>'<p>Invoice '+esc(i.id)+' · '+money(i.total)+' · '+(i.paid_at?"Paid":"Unpaid")+' <button data-invoice="'+esc(i.id)+'" '+(i.paid_at?"disabled":"")+'>Pay</button></p>').join("")+'<div id="payment"></div>';
 form("subscribe",async d=>{await api("subscriptions/",{method:"POST",body:{food_truck_id:Number(d.get("food_truck_id")),plan_id:Number(d.get("plan_id"))}});await go("business")});
@@ -139,3 +143,23 @@ async function editCatalogue(host,index,parent){
  if(index+1<catalogueLevels.length){const button=document.createElement("button");button.type="button";button.textContent="Manage "+catalogueLevels[index+1].name+"s";const child=document.createElement("div");child.className="nested";button.onclick=()=>run(()=>editCatalogue(child,index+1,row.id));detail.append(button,child)}host.append(detail)}
 }
 run(bootstrap);
+
+async function adminOwners(host,trucks){
+ const users=await allPages("accounts/users/");if(!host.isConnected)return;
+ host.replaceChildren();
+ const makeSelect=(items,label)=>{const s=document.createElement("select");for(const item of items){const o=document.createElement("option");o.value=item.id;o.textContent=label(item);s.append(o)}return s};
+ const user=makeSelect(users,u=>u.username+" · "+u.roles.join(", "));
+ const grant=document.createElement("button");grant.textContent="Grant Food Truck Owner role";grant.disabled=!users.length;
+ grant.onclick=()=>run(async()=>{await api("accounts/users/"+user.value+"/roles/",{method:"POST",body:{role:"Food Truck Owner"}});await adminOwners(host,trucks);show("Owner role granted.")});
+ host.append(user,grant);
+ if(!trucks.length){host.append(document.createTextNode(" Create a food truck before assigning owners."));return}
+ const truck=makeSelect(trucks,t=>t.name);
+ const owners=document.createElement("div");
+ const eligible=makeSelect(users.filter(u=>u.roles.includes("Food Truck Owner")),u=>u.username);
+ const add=document.createElement("button");add.textContent="Assign selected owner to truck";add.disabled=!eligible.options.length;
+ async function refresh(){const data=await api("foodtrucks/manage/"+truck.value+"/owners/");owners.replaceChildren();const h=document.createElement("h3");h.textContent="Current owners";owners.append(h);
+ for(const id of data.owner_ids){const row=document.createElement("p");row.textContent=(users.find(u=>u.id===id)?.username||"User #"+id)+" ";const remove=document.createElement("button");remove.textContent="Remove";remove.disabled=data.owner_ids.length<=1;remove.onclick=()=>run(async()=>{await api("foodtrucks/manage/"+truck.value+"/owners/",{method:"DELETE",body:{user_id:id}});await refresh();show("Owner removed.")});row.append(remove);owners.append(row)}}
+ truck.onchange=()=>run(refresh);
+ add.onclick=()=>run(async()=>{await api("foodtrucks/manage/"+truck.value+"/owners/",{method:"POST",body:{user_id:Number(eligible.value)}});await refresh();show("Owner assigned.")});
+ host.append(truck,eligible,add,owners);await refresh();
+}
