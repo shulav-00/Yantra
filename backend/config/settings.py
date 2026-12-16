@@ -58,7 +58,7 @@ REST_FRAMEWORK = {
 }
 
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {
-    "payment_order": "60/minute", "payment_invoice": "30/minute",
+    "realtime_ticket": "30/minute", "payment_order": "60/minute", "payment_invoice": "30/minute",
     "guest_cart": "20/hour", "registration": "10/hour", "login": "20/minute", "refresh": "60/minute",
 }
 SIMPLE_JWT = {

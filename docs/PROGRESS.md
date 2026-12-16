@@ -87,3 +87,7 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 ## Phase 18: web-first integration
 - Release candidate CI 49602870167 failed on nested enum override import paths. Replaced with explicit choice pairs.
 - Added same-origin web PWA with real REST customer and business workflows, Stripe.js sandbox payment initiation and REST polling. Browser WebSocket auth, complete management UI and browser acceptance testing remain pending. CI pending.
+
+## Phase 19: browser realtime
+- CI 49607463010 passed 75 PostgreSQL tests and 68 SQLite tests (7 skipped), including strict OpenAPI and frontend syntax checks.
+- Added scoped one-use browser tickets, WebSocket reconnect and REST fallback, selected kitchen live updates and three Redis-backed browser handshake regressions. Fresh CI pending.

@@ -8,6 +8,8 @@ def apply_security_contract(result, generator, request, public):
                 continue
             if path.startswith("/api/v1/cart/") and not any(path.endswith(s) for s in ("guest/", "merge/", "admin/")):
                 operation["security"] = [{"jwtAuth": []}, {"GuestCartToken": []}]
+            elif path == "/api/v1/realtime/ticket/":
+                operation["security"] = [{"jwtAuth": []}, {"GuestOrderToken": []}]
             elif path == "/api/v1/orders/checkout/":
                 operation["security"] = [{"jwtAuth": []}, {"GuestCartToken": []}]
             elif path.startswith("/api/v1/orders/{") or path.startswith("/api/v1/payments/orders/"):

@@ -1,4 +1,6 @@
 import asyncio
+from asgiref.sync import sync_to_async
+from .tickets import consume
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from .auth import authorized
 
@@ -12,12 +14,28 @@ class EventConsumer(AsyncJsonWebsocketConsumer):
         self.group = f"{self.kind}.{self.pk}"
         self.joined = False
         self.timer = None
+        # Browser uses a one-use subprotocol credential, not a query string.
+        # Never echo the credential as the negotiated protocol.
+        protocols = self.scope.get("subprotocols", [])
+        if protocols:
+            if len(protocols) != 2 or protocols[0] != "yantra.v1" or not protocols[1].startswith("ticket."):
+                await self.close(code=4403)
+                return
+            original = self.scope.get("headers", [])
+            if any(k.lower() in (b"authorization", b"x-order-token") for k, _ in original):
+                await self.close(code=4403)
+                return
+            headers = await sync_to_async(consume, thread_sensitive=False)(protocols[1][7:], self.kind, self.pk)
+            if headers is None:
+                await self.close(code=4403)
+                return
+            self.scope["headers"] = original + headers
         if not await authorized(self.scope, self.kind, self.pk):
             await self.close(code=4403)
             return
         await self.channel_layer.group_add(self.group, self.channel_name)
         self.joined = True
-        await self.accept()
+        await self.accept(subprotocol='yantra.v1' if protocols else None)
         await self.send_json({"type": "subscribed", "resource": self.kind, "id": str(self.pk),
                               "instruction": "refresh_rest"})
         self.timer = asyncio.create_task(self.watch_access())
