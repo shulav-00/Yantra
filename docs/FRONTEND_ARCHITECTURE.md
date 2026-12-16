@@ -1,0 +1,6 @@
+# Frontend modular migration
+One React/TypeScript/Vite application, with feature folders admin, foodtruck, customer and authentication. Each owns its pages, layouts, services, hooks, types, tests and feature-specific components as needed. App composition and routing sit above features. Core holds shared infrastructure; shared holds presentation primitives and theme. Keep dependencies inward: feature -> core/shared; no feature-to-feature imports. Backend permissions remain authoritative.
+
+Phase 1: React admin at /platform/ alongside the existing Django-served legacy PWA. Build assets served same-origin. Route guard checks the Admin role; actual APIs enforce superuser permission. Access token in memory, refresh cookie HttpOnly via existing CSRF-protected endpoints. No new auth protocol or backend business models. Phase 2 and 3 require user approval after admin testing. Do not remove legacy until migrated.
+
+Admin first pass includes overview, user roles, ownership, trucks, plans, subscriptions and invoice/connected account operations. Further admin operations and browser end-to-end coverage require follow-up. Build verification is separate from functional browser testing. Package versions directly pinned; transitive lockfile not yet committed. Existing PWA service worker deliberately does not cache admin API responses or React routes.

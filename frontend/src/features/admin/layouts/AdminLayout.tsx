@@ -1,0 +1,5 @@
+import {NavLink,Outlet} from 'react-router-dom'
+import {useAuth} from '../../../core/auth/AuthProvider'
+import {useTask} from '../../../shared/hooks/useTask'
+import {Feedback} from '../../../shared/components/Feedback'
+export function AdminLayout(){const {user,signOut}=useAuth(),task=useTask();return <div className="shell"><aside><a href="/platform/" className="brand"><img src="/app/logo.webp" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src='/app/icon.svg'}} alt=""/><span>YANTRA<small>PLATFORM ADMIN</small></span></a><nav>{[['','Overview'],['users','Users & ownership'],['trucks','Food trucks'],['plans','Subscriptions'],['payments','Payments & invoices']].map(([path,label])=><NavLink key={path} to={'/platform/'+path} end={!path}>{label}</NavLink>)}</nav><a href="/">Customer / business site</a></aside><main><header><span>{user?.username} · Administrator</span><button className="secondary" disabled={task.busy} onClick={()=>task.run(signOut)}>Sign out</button></header><Feedback error={task.error}/><Outlet/></main></div>}

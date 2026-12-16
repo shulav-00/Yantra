@@ -102,3 +102,6 @@ Generate and commit initial accounts migration; validate runtime and tests; vali
 
 ## Phase 22: owner onboarding usability fix
 - Added administrator-only ownership assignment in Django admin and PWA, explicit role/empty-truck guidance, and three regressions for assignment, menu access, invalid membership changes and staff permission boundaries. Existing ownership security retained; CI pending.
+
+## Phase 23: modular React admin foundation
+- Added React/TypeScript/Vite feature architecture, same-origin platform routing, admin overview, users and ownership, trucks, subscriptions, payments and independent frontend build CI. Legacy owner and customer screens preserved. Build and browser verification pending. Further feature migration awaits user direction.

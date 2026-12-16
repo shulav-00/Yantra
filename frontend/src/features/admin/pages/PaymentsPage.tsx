@@ -1,0 +1,9 @@
+import {useState} from 'react'
+import {paymentsService} from '../services/payments.service'
+import type {Truck,Invoice} from '../types'
+import {useTask} from '../../../shared/hooks/useTask'
+import {Feedback} from '../../../shared/components/Feedback'
+export function PaymentsPage({trucks,invoices,reload}:{trucks:Truck[];invoices:Invoice[];reload:()=>Promise<void>}){
+ const [truck,setTruck]=useState(''),[account,setAccount]=useState(''),task=useTask()
+ return <section><h1>Payments & invoices</h1><p>Stripe sandbox only. Verify the business account before assigning it.</p><Feedback error={task.error} message={task.message}/><div className="panel"><fieldset disabled={task.busy}><label>Food truck<select value={truck} onChange={e=>setTruck(e.target.value)}><option value="">Select truck</option>{trucks.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label><label>Connected test account ID<input value={account} onChange={e=>setAccount(e.target.value)} placeholder="acct_…"/></label><button disabled={!truck||!/^acct_[A-Za-z0-9]+$/.test(account)} onClick={()=>{if(confirm('Assign this verified test account?'))task.run(async()=>{await paymentsService.assignAccount(Number(truck),account)},'Account assigned.')}}>Assign account</button> <button disabled={!truck} onClick={()=>task.run(async()=>{await paymentsService.generateInvoice(Number(truck));await reload()},'Invoice generated.')}>Generate usage invoice</button></fieldset></div><div className="table-wrap"><table><thead><tr><th>Invoice</th><th>Food truck</th><th>Total</th><th>Status</th></tr></thead><tbody>{invoices.map(i=><tr key={i.id}><td>{i.id}</td><td>{trucks.find(t=>t.id===i.food_truck)?.name??i.food_truck}</td><td>{i.total} {i.currency}</td><td>{i.paid_at?'Paid':'Unpaid'}</td></tr>)}</tbody></table></div></section>
+}

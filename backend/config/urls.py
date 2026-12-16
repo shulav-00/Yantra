@@ -4,13 +4,16 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 from django.urls import include, path
 from django.http import JsonResponse
 from config import browser_auth
-from config.web import web_asset, web_index, web_config
+from config.web import web_asset, web_index, web_config, platform_index, platform_asset
 
 def health(request):
     return JsonResponse({"status": "ok"})
 
 urlpatterns = [
     path("", web_index),
+    path("platform/assets/<path:name>", platform_asset),
+    path("platform/", platform_index),
+    path("platform/<path:route>", platform_index),
     path("browser-auth/csrf/", browser_auth.csrf),
     path("browser-auth/login/", browser_auth.login),
     path("browser-auth/refresh/", browser_auth.refresh),
